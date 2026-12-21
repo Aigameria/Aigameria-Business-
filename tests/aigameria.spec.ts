@@ -1,0 +1,328 @@
+import { expect, test, type Page } from '@playwright/test';
+
+let browserErrors: string[] = [];
+
+const sceneHeadings = [
+  'Gaming has scale. Intelligence is still fragmented.',
+  'One intelligence layer. Ten connected participants.',
+  'Twelve modular pillars. No fictional traction.',
+  'Free to the player. Durable by design.',
+  'A contestable market, sized from the bottom up.',
+  'A context engine, not a foundation-model arms race.',
+  'Ambition is sequenced. Capital follows proof.',
+  'A financial model that shows its assumptions.',
+  'Capital follows milestones—not a promised valuation.',
+  'THE INTELLIGENCE LAYER OF GAMING.',
+];
+
+async function expectNoHorizontalOverflow(page: Page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth
+  );
+  expect(overflow, 'page should not overflow horizontally').toBeLessThanOrEqual(1);
+}
+
+async function openSceneFromMenu(page: Page, title: string) {
+  await page.locator('.dock-current').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page
+    .locator('.scene-menu-item')
+    .filter({ hasText: title })
+    .click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+}
+
+test.beforeEach(async ({ page }) => {
+  browserErrors = [];
+  page.on('pageerror', (error) => browserErrors.push(error.message));
+  page.on('console', (message) => {
+    if (
+      message.type() === 'error' &&
+      !message.text().startsWith('Failed to load resource')
+    ) {
+      browserErrors.push(message.text());
+    }
+  });
+});
+
+test.afterEach(() => {
+  expect(browserErrors, 'browser runtime and console errors').toEqual([]);
+});
+
+test('gateway and all 11 environments are reachable without horizontal overflow', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.gateway h1')).toHaveText('AIGAMERIA');
+  await expect(page.locator('.gateway-tagline')).toHaveText(
+    'THE INTELLIGENCE LAYER OF GAMING.'
+  );
+  await expect(page.locator('.gateway-message')).toContainText(
+    'connecting players, games, AI agents, creators'
+  );
+  await expect(page.locator('.floating-dock')).toBeVisible();
+  await expect(page.locator('.scene-menu')).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+
+  for (let index = 0; index < sceneHeadings.length; index += 1) {
+    await page.locator('button[aria-label="Next environment"]').click();
+    if (index === sceneHeadings.length - 1) {
+      await expect(page.locator('.future-copy h2')).toContainText(
+        'THE INTELLIGENCE LAYER OF GAMING.'
+      );
+      await expect(page.locator('.future-horizon-card')).toHaveCount(3);
+    } else {
+      await expect(page.locator('.scene-header h2')).toContainText(sceneHeadings[index]);
+      await expect(page.locator('.scene')).toHaveCount(1);
+    }
+    await expectNoHorizontalOverflow(page);
+  }
+
+  await page.locator('button[aria-label="Next environment"]').click();
+  await expect(page.locator('.gateway h1')).toBeVisible();
+  await expect(page).toHaveURL(/#gateway$/);
+});
+
+test('environment menu jumps directly, focuses its close control, and closes with Escape', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('.dock-current').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('.scene-menu-item')).toHaveCount(11);
+  await expect(page.getByRole('button', { name: 'Close environment menu' })).toBeFocused();
+  await expect(dialog).toContainText('Investor Presentation');
+  await expect(dialog).toContainText('Deep Research');
+  await expectNoHorizontalOverflow(page);
+
+  await page
+    .locator('.scene-menu-item')
+    .filter({ hasText: 'Technology & Architecture' })
+    .click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#technology$/);
+  await expect(page.locator('.scene-header h2')).toContainText(
+    'A context engine, not a foundation-model arms race.'
+  );
+
+  await page.keyboard.press('m');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.app')).not.toHaveClass(/menu-open/);
+});
+
+test('ecosystem map exposes each participant and reveals its role, value, and relationship', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await openSceneFromMenu(page, 'The AIGAMERIA Universe');
+  const width = page.viewportSize()?.width ?? 0;
+
+  if (width >= 1080) {
+    await expect(page.locator('.orbit-map')).toBeVisible();
+    await expect(page.locator('.ecosystem-grid')).toBeHidden();
+  } else {
+    await expect(page.locator('.orbit-map')).toBeHidden();
+    await expect(page.locator('.ecosystem-grid')).toBeVisible();
+  }
+
+  const target =
+    width >= 1080
+      ? page.locator('.orbit-node').filter({ hasText: 'AI Intelligence' })
+      : page.locator('.ecosystem-card').filter({ hasText: 'AI Intelligence' });
+  await target.click();
+  await expect(page.locator('.universe-detail .eyebrow')).toHaveText('Reasoning layer');
+  await expect(page.locator('.universe-detail h3')).toHaveText('AI Intelligence');
+  await expect(page.locator('.universe-detail')).toContainText('AIGAMERIA’s multi-model');
+  await expect(page.locator('.universe-detail')).toContainText('Roadmap phase');
+  await expect(page.locator('.universe-detail')).toContainText('Central role');
+  await expectNoHorizontalOverflow(page);
+});
+
+test('product universe distinguishes planned and concept pillars and never claims production traction', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await openSceneFromMenu(page, 'The Product Universe');
+  await expect(page.locator('.product-card')).toHaveCount(12);
+  await expect(page.locator('.product-counts .data-value')).toHaveText(['7', '5', '0', '12']);
+  await expect(page.locator('.scene-products')).toContainText(
+    'none is presented as live production software'
+  );
+
+  await page
+    .locator('.product-selector .segment-tab')
+    .filter({ hasText: 'CONCEPT' })
+    .click();
+  await expect(page.locator('.product-card')).toHaveCount(5);
+  await page.locator('.product-card').first().click();
+  await expect(page.locator('.product-detail .status-pill')).toHaveText('CONCEPT');
+
+  await page
+    .locator('.product-selector .segment-tab')
+    .filter({ hasText: 'PLANNED' })
+    .click();
+  await expect(page.locator('.product-card')).toHaveCount(7);
+  await page.locator('.product-card').first().click();
+  await expect(page.locator('.product-detail .status-pill')).toHaveText('PLANNED');
+  await expect(page.locator('.scene-products')).toContainText(
+    /SOURCE AUDIT: 0 PRODUCTION-VERIFIED/i
+  );
+  await expectNoHorizontalOverflow(page);
+});
+
+test('financial center switches scenario, metric, and year with live model values', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await openSceneFromMenu(page, 'Financial Intelligence');
+
+  await expect(page.locator('.financial-kpis .data-cell')).toHaveCount(6);
+  await expect(page.locator('.year-picker .year-tab')).toHaveCount(11);
+  await expect(page.locator('.line-chart polyline')).toHaveCount(3);
+  await expect(page.locator('.financial-kpis .data-cell').nth(0)).toContainText('$20.96M');
+  await expect(page.locator('.financial-kpis .data-cell').nth(1)).toContainText('$19.35M');
+  await expect(page.locator('.financial-kpis .data-cell').nth(3)).toContainText('FY 2031');
+  await expect(page.locator('.mix-legend-row')).toHaveCount(5);
+
+  await page
+    .locator('.financial-controls .segment-tab')
+    .filter({ hasText: 'Aggressive' })
+    .click();
+  await expect(page.locator('.financial-kpis .data-cell').nth(0)).toContainText('$51.55M');
+  await expect(page.locator('.financial-chart-panel h3')).toContainText(
+    'Recognized revenue across three scenarios'
+  );
+
+  await page.locator('.metric-tab').filter({ hasText: 'EBITDA' }).click();
+  await expect(page.locator('.financial-chart-panel h3')).toContainText(
+    'EBITDA across three scenarios'
+  );
+
+  await page.locator('.year-picker .year-tab').filter({ hasText: '2037' }).click();
+  await expect(page.locator('.chart-readout')).toContainText('2037');
+
+  const text = await page.locator('.scene-financial').innerText();
+  expect(text).not.toContain('NaN');
+  expect(text).not.toContain('undefined');
+  await expectNoHorizontalOverflow(page);
+});
+
+test('deep research renders all 48 chapters, searches content, and opens the Executive Summary', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Read the Executive Summary' }).click();
+
+  await expect(page.locator('.research-shell')).toBeVisible();
+  await expect(page.locator('.research-chapter')).toHaveCount(48);
+  await expect(page.locator('.toc-item')).toHaveCount(48);
+  await expect(page.locator('.research-chapter .bp-table')).toHaveCount(68);
+  await expect(page.locator('.bp-diagram svg')).toHaveCount(5);
+  await expect(page.locator('#chapter-2')).toBeInViewport();
+  await expect(page).toHaveURL(/#research-1$/);
+  await expectNoHorizontalOverflow(page);
+
+  const search = page.getByRole('searchbox', { name: 'Search the full business plan' });
+  await search.fill('TAM');
+  await expect(page.locator('.search-result-count')).toContainText('chapters match');
+  const filteredCount = await page.locator('.research-chapter').count();
+  expect(filteredCount).toBeGreaterThan(0);
+  expect(filteredCount).toBeLessThan(48);
+
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(page.locator('.research-chapter')).toHaveCount(48);
+
+  await page.locator('.toc-item').filter({ hasText: 'Financial Assumptions and Legacy Workbook Audit' }).click();
+  await expect(page.locator('#chapter-36')).toBeInViewport();
+  await expect(page.locator('.toc-item.is-active')).toContainText('Financial Assumptions');
+});
+
+test('investor presentation mode hides site chrome and supports keyboard control', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Investor Presentation' }).click();
+  await expect(page.locator('.presentation-bar')).toBeVisible();
+  await expect(page.locator('.presentation-controls')).toBeVisible();
+  await expect(page.locator('.site-header')).toBeHidden();
+  await expect(page.locator('.floating-dock')).toHaveCount(0);
+  await expect(page.locator('.presentation-counter')).toContainText('01 / 11');
+
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.presentation-counter')).toContainText('02 / 11');
+  await expect(page).toHaveURL(/#opportunity$/);
+
+  await page.keyboard.press('p');
+  await expect(page.locator('.presentation-bar')).toBeHidden();
+  await expect(page.locator('.floating-dock')).toBeVisible();
+  await expect(page.locator('.site-header')).toBeVisible();
+
+  await page.keyboard.press('p');
+  await expect(page.locator('.presentation-bar')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.presentation-bar')).toBeHidden();
+
+  await page.keyboard.press('3');
+  await expect(page).toHaveURL(/#universe$/);
+  await expect(page.locator('.scene-header h2')).toContainText(
+    'One intelligence layer. Ten connected participants.'
+  );
+  await page.keyboard.press('Home');
+  await expect(page).toHaveURL(/#gateway$/);
+  await expect(page.locator('.gateway h1')).toBeVisible();
+});
+
+test('print action prepares the full research document and calls browser print', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const testWindow = window as unknown as { __printed: number };
+    testWindow.__printed = 0;
+    window.print = () => {
+      testWindow.__printed += 1;
+    };
+  });
+  await page.goto('/');
+  await page.locator('button[aria-label="Print or save the full plan as PDF"]').click();
+
+  await expect(page.locator('.research-shell')).toBeVisible();
+  await expect(page.locator('.research-chapter')).toHaveCount(48);
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(
+          () => (window as unknown as { __printed: number }).__printed
+        ),
+      { timeout: 5000 }
+    )
+    .toBeGreaterThan(0);
+});
+
+test('print stylesheet shows the cover and complete document while hiding navigation', async ({
+  page,
+}) => {
+  await page.goto('/#research-1');
+  await expect(page.locator('.research-chapter')).toHaveCount(48);
+  await page.emulateMedia({ media: 'print' });
+
+  await expect(page.locator('.print-cover')).toBeVisible();
+  await expect(page.locator('.print-cover')).toContainText('AIGAMERIA');
+  await expect(page.locator('.research-document')).toBeVisible();
+  await expect(page.locator('.research-toc')).toBeHidden();
+  await expect(page.locator('.source-vault')).toBeHidden();
+  await expect(page.locator('.research-toolbar')).toBeHidden();
+  await expect(page.locator('.research-footer')).toBeHidden();
+  await expect(page.locator('.floating-dock')).toHaveCount(0);
+
+  const printColors = await page.evaluate(() => {
+    const body = getComputedStyle(document.body);
+    const doc = getComputedStyle(document.querySelector('.research-document') as Element);
+    return { bodyBackground: body.backgroundColor, docBackground: doc.backgroundColor };
+  });
+  expect(printColors.bodyBackground).toBe('rgb(255, 255, 255)');
+  expect(printColors.docBackground).toBe('rgb(255, 255, 255)');
+  await expectNoHorizontalOverflow(page);
+});

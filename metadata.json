@@ -1,0 +1,6 @@
+{
+  "name": "AIGAMERIA Global Business Plan (2027–2037)",
+  "description": "Institutional business plan, 3-scenario financial model, evidence audit, and deliverables vault for AIGAMERIA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

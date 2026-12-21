@@ -222,7 +222,7 @@ test('deep research renders all 48 chapters, searches content, and opens the Exe
   await expect(page.locator('.research-chapter .bp-table')).toHaveCount(68);
   await expect(page.locator('.bp-diagram svg')).toHaveCount(5);
   await expect(page.locator('#chapter-2')).toBeInViewport();
-  await expect(page).toHaveURL(/#research-1$/);
+  await expect(page).toHaveURL(/#research-2$/);
   await expectNoHorizontalOverflow(page);
 
   const search = page.getByRole('searchbox', { name: 'Search the full business plan' });
@@ -244,7 +244,7 @@ test('investor presentation mode hides site chrome and supports keyboard control
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Investor Presentation' }).click();
+  await page.getByRole('button', { name: 'Investor Presentation', exact: true }).click();
   await expect(page.locator('.presentation-bar')).toBeVisible();
   await expect(page.locator('.presentation-controls')).toBeVisible();
   await expect(page.locator('.site-header')).toBeHidden();
@@ -304,7 +304,9 @@ test('print action prepares the full research document and calls browser print',
 test('print stylesheet shows the cover and complete document while hiding navigation', async ({
   page,
 }) => {
-  await page.goto('/#research-1');
+  await page.goto('/');
+  await page.locator('.mode-button').filter({ hasText: 'Research' }).click();
+  await expect(page.locator('.research-shell')).toBeVisible();
   await expect(page.locator('.research-chapter')).toHaveCount(48);
   await page.emulateMedia({ media: 'print' });
 

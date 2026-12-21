@@ -1060,7 +1060,7 @@ export const DELIVERABLES = [
 
 export const SCENE_SHORTCUTS = [
   { keys: '← →', label: 'Move between environments' },
-  { keys: '1–9, 0', label: 'Jump to an environment' },
+  { keys: '1–9, 0', label: 'Jump to environments 1–10' },
   { keys: 'M', label: 'Open environment menu' },
   { keys: 'R', label: 'Deep Research' },
   { keys: 'P', label: 'Presentation mode' },

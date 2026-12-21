@@ -6516,3 +6516,19 @@ svg {
     text-decoration: none !important;
   }
 }
+
+
+/* Wide-data grids get fewer columns before they become cramped. */
+@media screen and (min-width: 761px) and (max-width: 1480px) {
+  .financial-kpis,
+  .market-topline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 561px) and (max-width: 760px) {
+  .financial-kpis,
+  .market-topline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

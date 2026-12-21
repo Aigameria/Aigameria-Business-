@@ -83,7 +83,7 @@ export const SCENES: SceneMeta[] = [
     code: '08',
     title: 'Growth & Global Expansion',
     kicker: 'Stage-gated roadmap',
-    short: 'Five phases from foundation to infrastructure.',
+    short: 'Six phases from foundation to intelligence infrastructure.',
   },
   {
     id: 'financial',

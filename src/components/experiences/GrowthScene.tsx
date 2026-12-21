@@ -18,7 +18,7 @@ export const GrowthScene: React.FC = () => {
         code="08"
         kicker="Growth & global expansion"
         title="Ambition is sequenced. Capital follows proof."
-        lede="The roadmap is not a calendar of automatic launches. It is five stage-gated phases: build the identity and AI foundation, validate the wedge, earn the right to scale the network, then expand into regional hubs and finally pursue global intelligence infrastructure."
+        lede="The roadmap is not a calendar of automatic launches. It is six stage-gated phases: build the identity and AI foundation, validate the wedge, earn the right to scale the network, expand creator and API scale, then regional leverage and finally global intelligence infrastructure."
       >
         <div className="scene-meta-row">
           <span className="tag tag-planned">PLANNED ROADMAP</span>
@@ -35,7 +35,7 @@ export const GrowthScene: React.FC = () => {
         />
         <DataCell
           label="Roadmap phases"
-          value="5"
+          value="6"
           detail="2027 Q1 → 2037"
           accent="blue"
         />
@@ -64,7 +64,7 @@ export const GrowthScene: React.FC = () => {
         <div className="section-heading-row">
           <div>
             <p className="eyebrow">Master stage-gated roadmap</p>
-            <h3 id="roadmap-heading">Five phases from foundation to intelligence infrastructure</h3>
+            <h3 id="roadmap-heading">Six phases from foundation to intelligence infrastructure</h3>
           </div>
           <span className="mono-note">2027–2037</span>
         </div>

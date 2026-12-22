@@ -11,7 +11,8 @@ import {
 import { SCENES, SCENE_SHORTCUTS, type SceneId, type SceneMeta } from '../../data/cinematicContent';
 
 interface SiteHeaderProps {
-  mode: 'explore' | 'research';
+  mode: 'hq' | 'explore' | 'research';
+  onHq: () => void;
   onBrand: () => void;
   onExplore: () => void;
   onResearch: () => void;
@@ -21,6 +22,7 @@ interface SiteHeaderProps {
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({
   mode,
+  onHq,
   onBrand,
   onExplore,
   onResearch,
@@ -34,6 +36,14 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
     </button>
 
     <div className="mode-switch" role="group" aria-label="Reading mode">
+      <button
+        type="button"
+        className={`mode-button ${mode === 'hq' ? 'is-active' : ''}`}
+        aria-pressed={mode === 'hq'}
+        onClick={onHq}
+      >
+        HQ
+      </button>
       <button
         type="button"
         className={`mode-button ${mode === 'explore' ? 'is-active' : ''}`}

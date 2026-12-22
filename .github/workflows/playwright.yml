@@ -27,6 +27,9 @@ jobs:
       - name: Type-check
         run: npm run lint
 
+      - name: Unit and financial validation
+        run: npm run test:unit
+
       - name: Build production site
         run: npm run build
 

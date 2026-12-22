@@ -22,6 +22,14 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(overflow, 'page should not overflow horizontally').toBeLessThanOrEqual(1);
 }
 
+async function enterExplore(page: Page) {
+  const button = page.locator('.mode-button').filter({ hasText: 'Explore' });
+  if ((await button.getAttribute('aria-pressed')) !== 'true') {
+    await button.click();
+  }
+  await expect(page.locator('.gateway h1')).toBeVisible();
+}
+
 async function openSceneFromMenu(page: Page, title: string) {
   await page.locator('.dock-current').click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -53,6 +61,7 @@ test('gateway and all 11 environments are reachable without horizontal overflow'
   page,
 }) => {
   await page.goto('/');
+  await enterExplore(page);
   await expect(page.locator('.gateway h1')).toHaveText('AIGAMERIA');
   await expect(page.locator('.gateway-tagline')).toHaveText(
     'THE INTELLIGENCE LAYER OF GAMING.'
@@ -87,6 +96,7 @@ test('environment menu jumps directly, focuses its close control, and closes wit
   page,
 }) => {
   await page.goto('/');
+  await enterExplore(page);
   await page.locator('.dock-current').click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -117,6 +127,7 @@ test('ecosystem map exposes each participant and reveals its role, value, and re
   page,
 }) => {
   await page.goto('/');
+  await enterExplore(page);
   await openSceneFromMenu(page, 'The AIGAMERIA Universe');
   const width = page.viewportSize()?.width ?? 0;
 
@@ -145,6 +156,7 @@ test('product universe distinguishes planned and concept pillars and never claim
   page,
 }) => {
   await page.goto('/');
+  await enterExplore(page);
   await openSceneFromMenu(page, 'The Product Universe');
   await expect(page.locator('.product-card')).toHaveCount(12);
   await expect(page.locator('.product-counts .data-value')).toHaveText(['7', '5', '0', '12']);
@@ -177,6 +189,7 @@ test('financial center switches scenario, metric, and year with live model value
   page,
 }) => {
   await page.goto('/');
+  await enterExplore(page);
   await openSceneFromMenu(page, 'Financial Intelligence');
 
   await expect(page.locator('.financial-kpis .data-cell')).toHaveCount(6);
@@ -338,5 +351,84 @@ test('print stylesheet shows the cover and complete document while hiding naviga
   });
   expect(printColors.bodyBackground).toBe('rgb(255, 255, 255)');
   expect(printColors.docBackground).toBe('rgb(255, 255, 255)');
+  await expectNoHorizontalOverflow(page);
+});
+
+test('executive command center exposes ten spatial destinations and evidence-aware company state', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.command-center')).toBeVisible();
+  await expect(page.locator('.command-center h1')).toHaveText('AIGAMERIA');
+  await expect(page.locator('.hq-mobile-destination')).toHaveCount(10);
+  await expect(page.locator('.hq-rail-item')).toHaveCount(10);
+  await expect(page.locator('.command-kpi')).toHaveCount(12);
+  await expect(page.locator('.command-center')).toContainText('Not Connected');
+  await expect(page.locator('.command-center')).toContainText('0 signed partners');
+  await expectNoHorizontalOverflow(page);
+
+  const width = page.viewportSize()?.width ?? 0;
+  const financialDestination =
+    width <= 820
+      ? page.locator('.hq-mobile-destination').filter({ hasText: 'Financial Intelligence Center' })
+      : page.locator('.hq-rail-item').filter({ hasText: 'Financial Intelligence Center' });
+  await financialDestination.click();
+  await expect(page.locator('.hq-detail h3')).toHaveText('Financial Intelligence Center');
+  await page.locator('.hq-detail .button-warm').click();
+  await expect(page).toHaveURL(/#financial$/);
+  await expect(page.locator('.scene-header h2')).toContainText(
+    'A financial model that shows its assumptions.'
+  );
+});
+
+test('operations board tracks completion and executive desk answers from local evidence', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const width = page.viewportSize()?.width ?? 0;
+  const operationsDestination =
+    width <= 820
+      ? page.locator('.hq-mobile-destination').filter({ hasText: 'Operations Center' })
+      : page.locator('.hq-rail-item').filter({ hasText: 'Operations Center' });
+  await operationsDestination.click();
+  await expect(page.locator('.hq-detail h3')).toHaveText('Operations Center');
+  await page.locator('.hq-detail .button-warm').click();
+  await expect(page.locator('#operations-panel')).toBeInViewport();
+  await expect(page.locator('.operation-row')).toHaveCount(8);
+  await expect(page.locator('.operation-approval').first()).toContainText('Approval required');
+
+  await page.locator('.operation-row input[type="checkbox"]').first().check({ force: true });
+  await expect(page.locator('.operation-state.is-done')).toHaveCount(1);
+  await expect
+    .poll(async () =>
+      page.evaluate(() => window.localStorage.getItem('aigameria.business-os.initiatives.v1'))
+    )
+    .toContain('"completed":true');
+
+  await page.locator('#executive-question').fill('What is the cash and revenue risk?');
+  await page.getByRole('button', { name: 'Explain' }).click();
+  await expect(page.locator('.command-answer')).toBeVisible();
+  await expect(page.locator('.command-answer')).toContainText('Evidence:');
+  await expect(page.locator('.command-answer')).toContainText('Limitation:');
+  await expectNoHorizontalOverflow(page);
+});
+
+test('financial risk lab runs seeded Monte Carlo ranges and validates every stress scenario', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await enterExplore(page);
+  await openSceneFromMenu(page, 'Financial Intelligence');
+  await page.locator('.monte-carlo-panel').scrollIntoViewIfNeeded();
+  await page.locator('.monte-controls select').selectOption('100');
+  await page.getByRole('button', { name: 'Run Monte Carlo' }).click();
+
+  await expect(page.locator('.monte-results')).toBeVisible();
+  await expect(page.locator('.monte-result-grid > div')).toHaveCount(6);
+  await expect(page.locator('.monte-results')).toContainText('100 seeded runs');
+  await expect(page.locator('.stress-table tbody tr')).toHaveCount(12);
+  await expect(page.locator('.stress-table tbody')).toContainText('Finite / valid');
+  const text = await page.locator('.risk-lab').innerText();
+  expect(text).not.toContain('NaN');
   await expectNoHorizontalOverflow(page);
 });

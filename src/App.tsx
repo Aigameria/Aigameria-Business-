@@ -19,11 +19,12 @@ import { GrowthScene } from './components/experiences/GrowthScene';
 import { FinancialScene } from './components/experiences/FinancialScene';
 import { InvestmentScene } from './components/experiences/InvestmentScene';
 import { FutureScene } from './components/experiences/FutureScene';
+import { CommandCenterScene } from './components/experiences/CommandCenterScene';
 
-type Mode = 'explore' | 'research';
+type Mode = 'hq' | 'explore' | 'research';
 
 export default function App() {
-  const [mode, setMode] = useState<Mode>('explore');
+  const [mode, setMode] = useState<Mode>('hq');
   const [sceneIndex, setSceneIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [presenting, setPresenting] = useState(false);
@@ -41,6 +42,10 @@ export default function App() {
       setResearchTarget(Number.isFinite(chapter) && chapter > 0 ? chapter : 1);
       return;
     }
+    if (hash === 'hq') {
+      setMode('hq');
+      return;
+    }
     const index = SCENES.findIndex((item) => item.id === hash);
     if (index >= 0) setSceneIndex(index);
   }, []);
@@ -51,7 +56,9 @@ export default function App() {
         ? researchTarget
           ? `#research-${researchTarget}`
           : '#research'
-        : `#${scene.id}`;
+        : mode === 'hq'
+          ? '#hq'
+          : `#${scene.id}`;
     if (window.location.hash !== hash) {
       window.history.replaceState(null, '', hash);
     }
@@ -61,7 +68,9 @@ export default function App() {
     document.title =
       mode === 'research'
         ? 'Deep Research · AIGAMERIA Global Business Plan 2027–2037'
-        : `${scene.title} · AIGAMERIA`;
+        : mode === 'hq'
+          ? 'Executive Command Center · AIGAMERIA'
+          : `${scene.title} · AIGAMERIA`;
   }, [mode, scene.title]);
 
   useEffect(() => {
@@ -135,16 +144,30 @@ export default function App() {
   }, []);
 
   const handleBrand = useCallback(() => {
-    setMode('explore');
+    setMode('hq');
     setSceneIndex(0);
     setPresenting(false);
     setMenuOpen(false);
     setResearchTarget(null);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, []);
+
+  const handleHqMode = useCallback(() => {
+    setMode('hq');
+    setPresenting(false);
+    setMenuOpen(false);
+    setResearchTarget(null);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, []);
 
   const handleExploreMode = useCallback(() => {
     if (mode === 'research') {
       exitResearch();
+    } else if (mode === 'hq') {
+      setMode('explore');
+      setSceneIndex(0);
+      setPresenting(false);
+      setMenuOpen(false);
     }
   }, [exitResearch, mode]);
 
@@ -276,13 +299,15 @@ export default function App() {
   const progress =
     mode === 'research'
       ? researchProgress * 100
-      : ((sceneIndex + 1) / SCENES.length) * 100;
+      : mode === 'hq'
+        ? 0
+        : ((sceneIndex + 1) / SCENES.length) * 100;
 
   return (
     <div
-      className={`app ${mode === 'research' ? 'mode-research' : 'mode-explore'} ${
-        presenting ? 'is-presenting' : ''
-      }`}
+      className={`app ${
+        mode === 'research' ? 'mode-research' : mode === 'hq' ? 'mode-hq' : 'mode-explore'
+      } ${presenting ? 'is-presenting' : ''}`}
     >
       <a className="skip-link" href="#main-content">
         Skip to main content
@@ -298,6 +323,7 @@ export default function App() {
 
       <SiteHeader
         mode={mode}
+        onHq={handleHqMode}
         onBrand={handleBrand}
         onExplore={handleExploreMode}
         onResearch={handleResearchMode}
@@ -307,9 +333,21 @@ export default function App() {
 
       <main
         id="main-content"
-        className={mode === 'explore' ? 'scene-stage' : 'research-stage'}
+        className={
+          mode === 'hq' ? 'command-stage' : mode === 'explore' ? 'scene-stage' : 'research-stage'
+        }
       >
-        {mode === 'explore' ? (
+        {mode === 'hq' ? (
+          <CommandCenterScene
+            onExplore={() => goToScene(0)}
+            onOpenScene={(sceneId) => {
+              const index = SCENES.findIndex((item) => item.id === sceneId);
+              if (index >= 0) goToScene(index);
+            }}
+            onOpenResearch={openResearch}
+            onPresent={() => startPresentation(true)}
+          />
+        ) : mode === 'explore' ? (
           <div key={scene.id} className="scene-frame">
             {renderScene()}
           </div>

@@ -14,6 +14,7 @@ import {
   SensitivityTornado,
   type LineSeries,
 } from '../cinematic/Charts';
+import { FinancialRiskLab } from './FinancialRiskLab';
 
 type MetricKey = 'recognizedRevenue' | 'exitArr' | 'ebitda' | 'endingCash' | 'endingMau';
 
@@ -429,6 +430,8 @@ export const FinancialScene: React.FC = () => {
           <p>Ending unrestricted cash divided by absolute monthly net burn during negative-FCF periods; “CF Positive” when free cash flow ≥ 0.</p>
         </div>
       </div>
+
+      <FinancialRiskLab />
 
       <SourceNote>
         Chapters 36–38, 44 and 47; src/model/financialModel.ts. All financial outputs are

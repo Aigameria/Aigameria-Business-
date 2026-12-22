@@ -235,9 +235,21 @@ test('deep research renders all 48 chapters, searches content, and opens the Exe
   await page.getByRole('button', { name: 'Clear search' }).click();
   await expect(page.locator('.research-chapter')).toHaveCount(48);
 
-  await page.locator('.toc-item').filter({ hasText: 'Financial Assumptions and Legacy Workbook Audit' }).click();
+  const width = page.viewportSize()?.width ?? 0;
+  if (width >= 1080) {
+    await page
+      .locator('.toc-item')
+      .filter({ hasText: 'Financial Assumptions and Legacy Workbook Audit' })
+      .click();
+    await expect(page.locator('.toc-item.is-active')).toContainText(
+      'Financial Assumptions'
+    );
+  } else {
+    const chapterPicker = page.locator('.mobile-chapter-picker select');
+    await chapterPicker.selectOption('36');
+    await expect(chapterPicker).toHaveValue('36');
+  }
   await expect(page.locator('#chapter-36')).toBeInViewport();
-  await expect(page.locator('.toc-item.is-active')).toContainText('Financial Assumptions');
 });
 
 test('investor presentation mode hides site chrome and supports keyboard control', async ({

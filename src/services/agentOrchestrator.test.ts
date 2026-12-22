@@ -52,7 +52,7 @@ test('agent execution persists tasks, requests approvals, logs audit and reports
   const audits: string[] = [];
   const adapter: AgentExecutionAdapter = {
     createTask: async (task) => {
-      if (task.id.endsWith('02')) throw new Error('Ledger storage unavailable');
+      if (task.id.endsWith('03')) throw new Error('Ledger storage unavailable');
       created.push(task.id);
       return { taskId: task.id };
     },

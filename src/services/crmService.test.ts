@@ -101,9 +101,9 @@ test('sponsor and creator sponsorship workflows enforce stage transitions and ap
   };
   let offerFlow = createSponsorshipOfferWorkflow(offer, now);
   offerFlow = advanceSponsorWorkflow(offerFlow, 'Submitted', 'Submitted for review', { at: now });
-  assert.throws(() => advanceSponsorWorkflow(offerFlow, 'Approved', 'Approved'), /approval reference/);
   offerFlow = advanceSponsorWorkflow(offerFlow, 'Eligibility Review', 'Review started', { at: now });
   offerFlow = advanceSponsorWorkflow(offerFlow, 'Review', 'Reviewed', { at: now });
+  assert.throws(() => advanceSponsorWorkflow(offerFlow, 'Approved', 'Approved'), /approval reference/);
   offerFlow = advanceSponsorWorkflow(offerFlow, 'Negotiation', 'Terms discussed', { at: now });
   offerFlow = advanceSponsorWorkflow(offerFlow, 'Approved', 'Approved by operator', {
     at: now,

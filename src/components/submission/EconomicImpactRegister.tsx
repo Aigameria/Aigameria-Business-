@@ -144,7 +144,7 @@ export const EconomicImpactRegister: React.FC<EconomicImpactRegisterProps> = ({
             <p className="eyebrow">Category-level summaries</p>
             <h3 id="economic-category-heading">Evidence mix and completeness by economic category</h3>
           </div>
-          <span className="mono-note">12 categories · local-only persistence not required</span>
+          <span className="mono-note">12 categories · local state only</span>
         </div>
         <div className="economic-category-grid">
           {summary.categorySummaries.map((category) => (

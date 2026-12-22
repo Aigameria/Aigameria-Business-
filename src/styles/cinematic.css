@@ -8165,6 +8165,11 @@ svg {
   max-width: 420px;
 }
 
+.economic-register-panel .section-heading-row .mono-note {
+  white-space: normal;
+  text-align: right;
+}
+
 .economic-register-filters select {
   width: 100%;
   min-height: 38px;

@@ -27,7 +27,7 @@ export const DataCell: React.FC<{
   label: string;
   value: React.ReactNode;
   detail?: React.ReactNode;
-  accent?: 'orange' | 'blue' | 'green' | 'neutral';
+  accent?: 'orange' | 'blue' | 'violet' | 'green' | 'neutral';
 }> = ({ label, value, detail, accent = 'neutral' }) => (
   <div className={`data-cell data-cell-${accent}`}>
     <span className="data-label">{label}</span>

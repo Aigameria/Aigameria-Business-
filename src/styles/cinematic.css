@@ -510,6 +510,11 @@ svg {
   box-shadow: 0 0 16px rgba(107, 183, 255, 0.5);
 }
 
+.data-cell-violet::after {
+  background: var(--violet);
+  box-shadow: 0 0 16px rgba(147, 126, 255, 0.45);
+}
+
 .data-cell-green::after {
   background: var(--green);
   box-shadow: 0 0 16px rgba(95, 224, 160, 0.45);

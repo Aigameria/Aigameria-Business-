@@ -266,7 +266,7 @@ export class BusinessDatabase {
     return (all.find((record) => record.id === id) as StoredRecord<T> | undefined) ?? null;
   }
 
-  async save<T extends RecordData>(
+  async save<T extends object>(
     collection: BusinessCollection,
     id: string,
     data: T,
@@ -290,7 +290,11 @@ export class BusinessDatabase {
     if (!context.skipAudit && collection !== 'auditLogs') {
       const changedFields = Array.from(
         new Set([...Object.keys(existing?.data ?? {}), ...Object.keys(data)])
-      ).filter((key) => JSON.stringify(existing?.data?.[key]) !== JSON.stringify(data[key]));
+      ).filter(
+        (key) =>
+          JSON.stringify((existing?.data as Record<string, unknown> | undefined)?.[key]) !==
+          JSON.stringify((data as Record<string, unknown>)[key])
+      );
       const audit = this.auditEntry(
         existing ? 'update' : 'create',
         collection,

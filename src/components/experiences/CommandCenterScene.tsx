@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Play } from 'lucide-react';
 import { SpatialHQ, type HqDestination } from '../hq/SpatialHQ';
+import { BusinessOSWorkspace } from '../os/BusinessOSWorkspace';
 import {
   INITIATIVE_RECORDS,
   buildBusinessOsSnapshot,
@@ -300,6 +301,8 @@ export const CommandCenterScene: React.FC<CommandCenterSceneProps> = ({
       </header>
 
       <SpatialHQ onSelect={handleDestination} />
+
+      <BusinessOSWorkspace />
 
       <section className="command-section" aria-labelledby="company-state-heading">
         <div className="section-heading-row">

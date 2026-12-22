@@ -432,3 +432,70 @@ test('financial risk lab runs seeded Monte Carlo ranges and validates every stre
   expect(text).not.toContain('NaN');
   await expectNoHorizontalOverflow(page);
 });
+
+test('business OS CRM records persist across reload with audit history', async ({ page }) => {
+  await page.goto('/');
+  const workspace = page.locator('.os-workspace');
+  await workspace.scrollIntoViewIfNeeded();
+  await page.locator('.os-tabs .segment-tab').filter({ hasText: 'CRM' }).click();
+  await page.getByLabel('Contact name').fill('Ada Persistence');
+  await page.getByLabel('Email').fill('ada@example.test');
+  await page.getByRole('button', { name: 'Add contact' }).click();
+  await expect(workspace).toContainText('Ada Persistence');
+
+  await page.reload();
+  await page.locator('.os-workspace').scrollIntoViewIfNeeded();
+  await page.locator('.os-tabs .segment-tab').filter({ hasText: 'CRM' }).click();
+  await expect(page.locator('.os-workspace')).toContainText('Ada Persistence');
+
+  await page.locator('.os-tabs .segment-tab').filter({ hasText: 'Audit' }).click();
+  await expect(page.locator('.os-workspace')).toContainText('contacts');
+  await expect(page.locator('.os-workspace')).toContainText('Created from CRM form');
+  await expectNoHorizontalOverflow(page);
+});
+
+test('business OS ledger, agent execution and human approval workflows work end to end', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('.os-workspace').scrollIntoViewIfNeeded();
+  await page.locator('.os-tabs .segment-tab').filter({ hasText: 'Finance' }).click();
+  await page.getByLabel('Category').fill('Consumer Pro');
+  await page.getByLabel('Amount (USD)').fill('250');
+  await page.getByLabel('Description').fill('Actual pilot revenue');
+  await page.getByRole('button', { name: 'Post actual ledger entry' }).click();
+  await expect(page.locator('.os-panel')).toContainText('$250');
+
+  await page.reload();
+  await page.locator('.os-workspace').scrollIntoViewIfNeeded();
+  await page.locator('.os-tabs .segment-tab').filter({ hasText: 'Finance' }).click();
+  await expect(page.locator('.os-panel')).toContainText('Actual posted revenue');
+  await expect(page.locator('.os-panel')).toContainText('$250');
+
+  await page.locator('.os-tabs .segment-tab').filter({ hasText: 'Execution' }).click();
+  await page.getByRole('button', { name: 'Run agent & create tasks' }).click();
+  await expect(page.locator('.os-panel')).toContainText('3 tasks processed');
+  await expect(page.locator('.os-panel')).toContainText('TASK-CFO-FINANCE-01');
+
+  await page.locator('.os-tabs .segment-tab').filter({ hasText: 'Governance' }).click();
+  await expect(page.locator('.os-panel .os-task-row')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Approve' }).first().click();
+  await expect(page.locator('.os-panel .os-task-row')).toHaveCount(1);
+  await expectNoHorizontalOverflow(page);
+});
+
+test('business OS document center generates a downloadable PDF from the unified snapshot', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('.os-workspace').scrollIntoViewIfNeeded();
+  await page.locator('.os-tabs .segment-tab').filter({ hasText: 'Documents' }).click();
+  await expect(page.locator('.os-document-row')).toHaveCount(15);
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Generate & download' }).first().click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain('AIGAMERIA_Executive_Summary_');
+  expect(download.suggestedFilename()).toContain('.pdf');
+  await expect(page.locator('.os-panel')).toContainText('generated (PDF');
+  await expectNoHorizontalOverflow(page);
+});

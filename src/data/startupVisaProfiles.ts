@@ -121,7 +121,7 @@ export const STARTUP_VISA_PROFILES: StartupVisaProfile[] = [
     missingRequirements: ['Eligible designated-organization support/commitment certificate', 'Canadian qualifying-business and job-creation evidence', 'Language evidence', 'Settlement-funds evidence', 'Canadian corporate/IP structure', 'A reopened application window'],
     assessment: 'Not currently eligible to apply because the official program is paused and AIGAMERIA has no commitment certificate or designated-organization support.',
     readinessStatus: 'Program paused',
-    disclaimer: 'Program status is time-sensitive; verify the official IRCC page before acting.',
+    disclaimer: 'Not legal or immigration advice. Program status is time-sensitive; verify the official IRCC page before acting.',
   },
   {
     id: 'netherlands-startup',
@@ -154,7 +154,7 @@ export const STARTUP_VISA_PROFILES: StartupVisaProfile[] = [
     missingRequirements: ['IND-recognised facilitator agreement', 'Dutch business registration/incorporation', 'Official funds evidence', 'Dutch tax/payroll advice', 'IND application fee and document set'],
     assessment: 'Relevant dedicated route, but AIGAMERIA has not secured a Dutch facilitator, incorporated in the Netherlands or produced the official financial evidence.',
     readinessStatus: 'Conditional — evidence required',
-    disclaimer: 'The IND page is interactive; exact criteria and fees may vary by nationality and residence history.',
+    disclaimer: 'Not legal or immigration advice. The IND page is interactive; exact criteria and fees may vary by nationality and residence history.',
   },
   {
     id: 'spain-emprendedores',
@@ -187,7 +187,7 @@ export const STARTUP_VISA_PROFILES: StartupVisaProfile[] = [
     missingRequirements: ['ENISA favourable report', 'Spanish legal entity/incorporation', 'ENISA/UGE-formatted business plan', 'Spanish financial and funding evidence', 'Spanish tax/social-security advice', 'Application instructions compliance'],
     assessment: 'The AIGAMERIA innovation and AI thesis is potentially relevant, but the mandatory ENISA report, Spanish entity and UGE application package are missing.',
     readinessStatus: 'Conditional — evidence required',
-    disclaimer: 'No investment or job-creation minimum should be inferred; the official UGE instructions and ENISA assessment control.',
+    disclaimer: 'Not legal or immigration advice. No investment or job-creation minimum should be inferred; the official UGE instructions and ENISA assessment control.',
   },
   {
     id: 'us-o1a',
@@ -221,7 +221,7 @@ export const STARTUP_VISA_PROFILES: StartupVisaProfile[] = [
     missingRequirements: ['National/international recognition evidence', 'Peer consultation', 'U.S. employer/agent petitioner', 'Form I-129 evidence set', 'U.S. visa/immigration counsel', 'Evidence that the founder is among the small percentage at the top of the business field'],
     assessment: 'United States has no dedicated startup visa. AIGAMERIA is not O-1A-ready because extraordinary-ability recognition and a U.S. petition package are missing.',
     readinessStatus: 'No dedicated startup route',
-    disclaimer: 'O-1A is not a startup visa and no approval probability is claimed.',
+    disclaimer: 'Not legal or immigration advice. O-1A is not a startup visa and no approval probability is claimed.',
   },
   {
     id: 'australia-national-innovation-858',
@@ -253,7 +253,7 @@ export const STARTUP_VISA_PROFILES: StartupVisaProfile[] = [
     missingRequirements: ['Internationally recognised exceptional-achievement evidence', 'Eligible EOI and invitation', 'Nomination and priority alignment', 'Australian legal/tax advice', 'Current official fee and processing confirmation'],
     assessment: 'Not a startup-specific route and AIGAMERIA lacks the exceptional-talent evidence required for a realistic EOI. Treat as a long-term option, not a near-term visa.',
     readinessStatus: 'Conditional — evidence required',
-    disclaimer: 'Invitation-only route; no invitation or eligibility outcome is claimed.',
+    disclaimer: 'Not legal or immigration advice. Invitation-only route; no invitation or eligibility outcome is claimed.',
   },
 ];
 

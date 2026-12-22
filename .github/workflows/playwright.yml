@@ -47,6 +47,16 @@ jobs:
       - name: Run Playwright tests (desktop and mobile)
         run: npx playwright test
 
+      - name: Playwright failure context
+        if: failure()
+        run: |
+          for f in test-results/*/error-context.md; do
+            if [ -f "$f" ]; then
+              echo "=== $f"
+              head -n 35 "$f"
+            fi
+          done
+
       - name: Upload Playwright report and failures
         if: always()
         uses: actions/upload-artifact@v4

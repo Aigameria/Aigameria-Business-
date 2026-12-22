@@ -478,9 +478,10 @@ test('business OS ledger, agent execution and human approval workflows work end 
   await expect(page.locator('.os-panel')).toContainText('TASK-CFO-FINANCE-01');
 
   await page.locator('.os-tabs .segment-tab').filter({ hasText: 'Governance' }).click();
-  await expect(page.locator('.os-panel .os-task-row')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Approve' }).first().click();
   await expect(page.locator('.os-panel .os-task-row')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Approve' }).first().click();
+  await expect(page.locator('.os-panel .os-task-row')).toHaveCount(0);
+  await expect(page.locator('.os-panel')).toContainText('No pending approvals');
   await expectNoHorizontalOverflow(page);
 });
 

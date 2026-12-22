@@ -515,7 +515,8 @@ test('submission dossier renders 22 chapters, sourced visa profiles, interactive
   await expect(page.locator('.submission-shell .research-toc .toc-item')).toHaveCount(22);
   await expect(page.locator('.visa-profile')).toHaveCount(6);
   await expect(page.locator('.submission-shell')).toContainText('£250,000');
-  await expect(page.locator('.submission-shell')).toContainText('Not Connected');
+  await expect(page.locator('.submission-shell')).toContainText('0 live-verified');
+  await expect(page.locator('.submission-shell')).toContainText('PLANNED');
   await expect(page.locator('.submission-financial-panel')).toBeVisible();
   await expect(page.locator('.submission-financial-panel .line-chart polyline')).toHaveCount(3);
   await expect(page.locator('.submission-financial-panel')).toContainText('2031 recognized revenue');

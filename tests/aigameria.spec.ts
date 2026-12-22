@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 let browserErrors: string[] = [];
@@ -498,5 +499,57 @@ test('business OS document center generates a downloadable PDF from the unified 
   expect(download.suggestedFilename()).toContain('AIGAMERIA_Executive_Summary_');
   expect(download.suggestedFilename()).toContain('.pdf');
   await expect(page.locator('.os-panel')).toContainText('generated (PDF');
+  await expectNoHorizontalOverflow(page);
+});
+
+test('submission dossier renders 22 chapters, sourced visa profiles, interactive finance and valid PDFs', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await page.locator('.mode-button').filter({ hasText: 'Research' }).click();
+  await expect(page.locator('.research-shell')).toBeVisible();
+  await page.getByRole('button', { name: 'Submission Dossier (22)' }).click();
+  await expect(page.locator('.submission-shell')).toBeVisible();
+  await expect(page.locator('[data-submission-chapter]')).toHaveCount(22);
+  await expect(page.locator('.submission-shell .research-toc .toc-item')).toHaveCount(22);
+  await expect(page.locator('.visa-profile')).toHaveCount(6);
+  await expect(page.locator('.submission-shell')).toContainText('£250,000');
+  await expect(page.locator('.submission-shell')).toContainText('Not Connected');
+  await expect(page.locator('.submission-financial-panel')).toBeVisible();
+  await expect(page.locator('.submission-financial-panel .line-chart polyline')).toHaveCount(3);
+  await expect(page.locator('.submission-financial-panel')).toContainText('2031 recognized revenue');
+  await expect(page.locator('.submission-financial-panel')).toContainText('Not Exit ARR');
+  await expectNoHorizontalOverflow(page);
+
+  const fullDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Full Business Plan PDF' }).first().click();
+  const fullDownload = await fullDownloadPromise;
+  expect(fullDownload.suggestedFilename()).toContain('AIGAMERIA_Full_Business_Plan_Submission_');
+  expect(fullDownload.suggestedFilename()).toContain('.pdf');
+  const fullPath = await fullDownload.path();
+  expect(fullPath).not.toBeNull();
+  const fullBytes = await readFile(fullPath as string);
+  expect(fullBytes.subarray(0, 4).toString()).toBe('%PDF');
+
+  const execDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Executive Summary PDF' }).click();
+  const execDownload = await execDownloadPromise;
+  expect(execDownload.suggestedFilename()).toContain('AIGAMERIA_Executive_Summary_Submission_');
+  const execPath = await execDownload.path();
+  const execBytes = await readFile(execPath as string);
+  expect(execBytes.subarray(0, 4).toString()).toBe('%PDF');
+
+  await page.locator('.visa-profile summary').first().click();
+  const annexDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Download .* visa annex PDF/ }).first().click();
+  const annexDownload = await annexDownloadPromise;
+  expect(annexDownload.suggestedFilename()).toContain('AIGAMERIA_Startup_Visa_Annex_');
+  const annexPath = await annexDownload.path();
+  const annexBytes = await readFile(annexPath as string);
+  expect(annexBytes.subarray(0, 4).toString()).toBe('%PDF');
+
+  await expect(page.locator('.submission-shell')).toContainText('United Kingdom');
+  await expect(page.locator('.submission-shell')).toContainText('Program paused');
   await expectNoHorizontalOverflow(page);
 });

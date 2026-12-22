@@ -11,6 +11,7 @@ import {
 import { getAllBusinessPlanChapters } from '../../data/businessPlanChapters';
 import { DELIVERABLES } from '../../data/cinematicContent';
 import { ChapterBlocks } from './ChapterBlocks';
+import { SubmissionDossierView } from '../submission/SubmissionDossierView';
 
 interface ResearchViewProps {
   targetChapter: number | null;
@@ -28,6 +29,7 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
 }) => {
   const chapters = useMemo(() => getAllBusinessPlanChapters(), []);
   const [query, setQuery] = useState('');
+  const [showSubmission, setShowSubmission] = useState(false);
   const [activeChapter, setActiveChapter] = useState<number>(targetChapter ?? chapters[0].number);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
@@ -103,6 +105,18 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
 
   let lastPart = '';
 
+  if (showSubmission) {
+    return (
+      <SubmissionDossierView
+        onBack={() => {
+          setShowSubmission(false);
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }}
+        onPrint={onPrint}
+      />
+    );
+  }
+
   return (
     <div className="research-shell">
       <div className="print-cover" aria-hidden="true">
@@ -139,6 +153,10 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
           </div>
         </div>
         <div className="research-hero-actions">
+          <button type="button" className="button button-warm" onClick={() => setShowSubmission(true)}>
+            <BookOpen aria-hidden="true" />
+            Submission Dossier (22)
+          </button>
           <button type="button" className="button button-glass" onClick={() => jumpToChapter(2)}>
             <FileText aria-hidden="true" />
             Executive Summary

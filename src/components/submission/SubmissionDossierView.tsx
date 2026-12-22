@@ -10,6 +10,7 @@ import { STARTUP_VISA_PROFILES, VISA_VERIFICATION_DATE } from '../../data/startu
 import { runAllScenarios } from '../../model/financialModel';
 import { FinancialLineChart, LineLegend, type LineSeries } from '../cinematic/Charts';
 import { ChapterBlocks } from '../cinematic/ChapterBlocks';
+import { EconomicImpactRegister } from './EconomicImpactRegister';
 import {
   downloadSubmissionPdf,
   generateSubmissionPdf,
@@ -240,8 +241,14 @@ export const SubmissionDossierView: React.FC<SubmissionDossierViewProps> = ({
 
       <SubmissionFinancialPanel />
 
+      <EconomicImpactRegister
+        busy={busy}
+        onDownload={() => void download('economic-impact')}
+      />
+
       <div className="submission-action-strip app-chrome">
         <button type="button" className="button button-glass" onClick={() => document.getElementById('submission-visa-profiles')?.scrollIntoView({ behavior: 'smooth' })}>Startup Visa Profiles</button>
+        <button type="button" className="button button-glass" onClick={() => document.getElementById('economic-impact-register')?.scrollIntoView({ behavior: 'smooth' })}>Economic Impact Register</button>
         <button type="button" className="button button-glass" onClick={() => document.getElementById('submission-chapter-1')?.scrollIntoView({ behavior: 'smooth' })}>Start at Chapter 1</button>
         <button type="button" className="button button-glass" onClick={() => document.getElementById('submission-chapter-20')?.scrollIntoView({ behavior: 'smooth' })}>£250,000 Proposition</button>
       </div>

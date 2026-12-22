@@ -8,6 +8,7 @@ import {
   VISA_COUNTRY_COVERAGE,
   VISA_VERIFICATION_DATE,
 } from './startupVisaProfiles';
+import { getEconomicImpactSummary } from './economicImpactEvidence';
 
 export interface SubmissionChapter extends BusinessPlanChapter {
   sourceChapters: number[];
@@ -124,6 +125,7 @@ function visaExtras(): ChapterBlock[] {
 
 function closingExtras(): ChapterBlock[] {
   const base = runAllScenarios().base;
+  const economic = getEconomicImpactSummary();
   return [
     {
       type: 'subheading',
@@ -143,6 +145,28 @@ function closingExtras(): ChapterBlock[] {
         ['Research and development', 'Potential R&D in patch ingestion, coaching diagnostics, localisation and accessibility.', 'No verified R&D expenditure or personnel.', 'R&D ledger, payroll records, prototypes and technical publications.'],
         ['Economic and ecosystem impact', 'Potential cluster effects, creator opportunities and export capability.', 'No verified economic impact.', 'Independent study only after operating evidence exists.'],
       ],
+    },
+    {
+      type: 'subheading',
+      title: 'Economic impact evidence register',
+    },
+    {
+      type: 'table',
+      caption: 'Table 22.2 — Economic impact evidence register summary',
+      headers: ['Category', 'Evidence items', 'Verified facts', 'Forecasts', 'Missing evidence items', 'Completeness'],
+      rows: economic.categorySummaries.map((category) => [
+        category.category,
+        String(category.itemCount),
+        String(category.verifiedFacts),
+        String(category.forecasts),
+        String(category.missingEvidenceItems),
+        `${category.completenessPct}%`,
+      ]),
+    },
+    {
+      type: 'callout',
+      title: 'Actual contribution is currently none verified',
+      text: `The register contains ${economic.totalItems} evidence items across ${economic.coveredCategories} categories: ${economic.countsByType['Verified fact']} verified facts, ${economic.countsByType['Documentary evidence']} documentary evidence items, ${economic.countsByType['Founder declaration']} founder declarations, ${economic.countsByType['Forecast / assumption']} forecasts/assumptions, ${economic.countsByType['Unverified claim']} unverified claims and ${economic.missingEvidenceItemCount} missing-evidence items. Actual verified AIGAMERIA economic contribution is ${economic.actualVerifiedContributionCount}. Financial values are separated by basis: Actual ${economic.financialValuesByBasis.Actual}, Projected ${economic.financialValuesByBasis.Projected}, Estimated ${economic.financialValuesByBasis.Estimated}. No projection is presented as achieved. Full register, cross-references and missing-document warnings are in the interactive dossier and the Economic Impact Evidence Register PDF.`,
     },
     {
       type: 'callout',

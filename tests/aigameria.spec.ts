@@ -502,6 +502,50 @@ test('business OS document center generates a downloadable PDF from the unified 
   await expectNoHorizontalOverflow(page);
 });
 
+test('economic impact evidence register separates classifications, filters items and exports a valid PDF', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await page.locator('.mode-button').filter({ hasText: 'Research' }).click();
+  await expect(page.locator('.research-shell')).toBeVisible();
+  await page.getByRole('button', { name: 'Submission Dossier (22)' }).click();
+  await expect(page.locator('.submission-shell')).toBeVisible();
+
+  const register = page.locator('.economic-register-panel');
+  await expect(register).toBeVisible();
+  await expect(register).toContainText('Actual verified contribution');
+  await expect(register).toContainText('No actual revenue, wages, tax, partnership or investment verified');
+  await expect(page.locator('.economic-category-card')).toHaveCount(12);
+  await expect(page.locator('.economic-missing-warning')).toHaveCount(12);
+  await expect(page.locator('.economic-register-item')).toHaveCount(30);
+  await expect(page.locator('.economic-validation-status')).toContainText('Validation: 0 issues');
+  await expect(page.locator('.economic-dossier-link').first()).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  await page.getByLabel('Filter evidence by category').selectOption('Revenue projections and assumptions');
+  await expect(page.locator('.economic-register-item')).toHaveCount(4);
+  await expect(page.locator('.economic-register-item').first()).toContainText('EI-08');
+  await page.getByLabel('Filter evidence by classification').selectOption('Missing evidence');
+  await expect(page.locator('.economic-register-item')).toHaveCount(1);
+  await expect(page.locator('.economic-register-item')).toContainText('EI-11');
+  await page.getByLabel('Filter evidence by category').selectOption('All');
+  await expect(page.locator('.economic-register-item')).toHaveCount(12);
+  await page.getByLabel('Filter evidence by classification').selectOption('All');
+  await expect(page.locator('.economic-register-item')).toHaveCount(30);
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Economic Impact Evidence PDF' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain('AIGAMERIA_Economic_Impact_Evidence_Register_');
+  expect(download.suggestedFilename()).toContain('.pdf');
+  const path = await download.path();
+  expect(path).not.toBeNull();
+  const bytes = await readFile(path as string);
+  expect(bytes.subarray(0, 4).toString()).toBe('%PDF');
+  await expectNoHorizontalOverflow(page);
+});
+
 test('submission dossier renders 22 chapters, sourced visa profiles, interactive finance and valid PDFs', async ({
   page,
 }) => {

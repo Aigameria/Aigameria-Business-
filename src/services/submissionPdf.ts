@@ -8,10 +8,21 @@ import {
   VISA_VERIFICATION_DATE,
   type StartupVisaProfile,
 } from '../data/startupVisaProfiles';
+import {
+  ECONOMIC_EVIDENCE_AS_OF,
+  ECONOMIC_IMPACT_EVIDENCE,
+  formatEconomicMoney,
+  getEconomicImpactSummary,
+} from '../data/economicImpactEvidence';
 import { EVIDENCE_REGISTER, REFERENCES } from '../data/registers';
 import { runAllScenarios } from '../model/financialModel';
 
-export type SubmissionPdfKind = 'full' | 'executive' | 'visa-annex' | 'evidence-index';
+export type SubmissionPdfKind =
+  | 'full'
+  | 'executive'
+  | 'visa-annex'
+  | 'evidence-index'
+  | 'economic-impact';
 
 export interface SubmissionPdfResult {
   kind: SubmissionPdfKind;
@@ -148,6 +159,66 @@ function addProfile(writer: Awaited<ReturnType<typeof createWriter>>, profile: S
   writer.pageBreak();
 }
 
+function writeEconomicImpactRegister(writer: Awaited<ReturnType<typeof createWriter>>) {
+  const summary = getEconomicImpactSummary();
+  writer.title('AIGAMERIA Economic Impact Evidence Register');
+  writer.body(
+    `As of ${ECONOMIC_EVIDENCE_AS_OF} | ${summary.totalItems} evidence items | ${summary.coveredCategories}/${summary.categoryCount} categories | completeness ${summary.completenessPct}%`
+  );
+  writer.body(
+    'Actual verified AIGAMERIA economic contribution: 0. Evidence is separated into Verified fact, Documentary evidence, Founder declaration, Forecast / assumption, Unverified claim and Missing evidence. No projection is presented as achieved.'
+  );
+  writer.body(
+    `Financial values: ${summary.financialValueCount} traced; Actual ${summary.financialValuesByBasis.Actual}, Projected ${summary.financialValuesByBasis.Projected}, Estimated ${summary.financialValuesByBasis.Estimated}. Model-derived values are USD; the £250,000 proposition remains GBP because no exchange rate is assumed.`
+  );
+
+  writer.heading('Category summaries');
+  for (const category of summary.categorySummaries) {
+    writer.small(
+      `${category.category}: ${category.itemCount} items | verified ${category.verifiedFacts} | documentary ${category.documentaryEvidence} | founder ${category.founderDeclarations} | forecast ${category.forecasts} | unverified ${category.unverifiedClaims} | missing ${category.missingEvidenceItems} | completeness ${category.completenessPct}%`
+    );
+  }
+
+  writer.heading('Missing-document warnings');
+  for (const warning of summary.warnings) {
+    writer.small(
+      `${warning.id} | ${warning.category} | missing: ${warning.missingEvidence.join(' ; ')}`
+    );
+  }
+
+  writer.heading('Evidence register');
+  for (const item of ECONOMIC_IMPACT_EVIDENCE) {
+    writer.heading(`${item.id} — ${item.category}`);
+    writer.body(
+      `Type: ${item.evidenceType} | Status: ${item.verificationStatus} | Confidence: ${item.confidence}`
+    );
+    writer.body(`Claim: ${item.claim}`);
+    writer.body(
+      `Date: ${item.evidenceDate} | Reporting period: ${item.reportingPeriod}`
+    );
+    writer.body(
+      `Financial value: ${item.financialValue ? `${formatEconomicMoney(item.financialValue)} (${item.financialValue.basis})` : 'Not applicable'}`
+    );
+    writer.body(`Source: ${item.source} | URL: ${item.sourceUrl}`);
+    writer.body(`Supporting document: ${item.supportingDocumentReference}`);
+    writer.body(
+      `Trace IDs: ${item.traceIds.join(', ')} | Dossier references: ${item.dossierReferences.join(', ')}`
+    );
+    writer.small(`Missing evidence requirements: ${item.missingEvidence.join(' ; ')}`);
+    writer.small(`Reviewer notes: ${item.reviewerNotes}`);
+  }
+
+  if (summary.validationIssues.length === 0) {
+    writer.small(
+      'Validation: 0 issues — source URLs, dates, reporting periods, currencies, classifications, trace IDs and dossier references verified.'
+    );
+  } else {
+    for (const issue of summary.validationIssues) {
+      writer.small(`Validation issue: ${issue}`);
+    }
+  }
+}
+
 export async function generateSubmissionPdf(
   kind: SubmissionPdfKind,
   countryId?: string,
@@ -191,6 +262,8 @@ export async function generateSubmissionPdf(
       }
       writer.pageBreak();
     }
+    writer.pageBreak();
+    writeEconomicImpactRegister(writer);
     writer.footer('AIGAMERIA — Full Business Plan Submission — evidence-labeled, pre-launch, no production deployment');
   } else if (kind === 'executive') {
     const summary = submissionFinancialSummary();
@@ -219,6 +292,7 @@ export async function generateSubmissionPdf(
     writer.heading('Startup visa and host-country impact');
     writer.body(`Six country profiles are covered: ${STARTUP_VISA_PROFILES.map((profile) => `${profile.country} (${profile.programName})`).join('; ')}. Country-specific official sources and missing evidence are in the visa annexes. No universal eligibility is claimed.`);
     writer.body('Host-country benefits are projected future benefits, not actual contributions: technology innovation, AI/digital industry contribution, skilled employment, international revenue, local partnerships, knowledge transfer and R&D. No employees, local entity or local revenue are currently verified.');
+    writer.body('Economic Impact Evidence Register: 30 evidence items across 12 categories; actual verified AIGAMERIA contribution is currently zero. Verified facts, documentary evidence, founder declarations, forecasts and assumptions, unverified claims and missing evidence stay separated, and every financial claim traces to a source, currency, reporting period and dossier chapter.');
     writer.footer('AIGAMERIA — Executive Summary Submission — no valuation, no committed funding, no fabricated traction');
   } else if (kind === 'visa-annex') {
     const profile = STARTUP_VISA_PROFILES.find((item) => item.id === countryId) ?? STARTUP_VISA_PROFILES[0];
@@ -229,6 +303,11 @@ export async function generateSubmissionPdf(
     writer.body('This is a planning and readiness annex, not legal or immigration advice and not an application or eligibility claim.');
     addProfile(writer, profile);
     writer.footer(`AIGAMERIA — Startup Visa Annex — ${profile.country} — official source verification ${VISA_VERIFICATION_DATE}`);
+  } else if (kind === 'economic-impact') {
+    title = 'AIGAMERIA Economic Impact Evidence Register';
+    filename = `AIGAMERIA_Economic_Impact_Evidence_Register_${stamp}.pdf`;
+    writeEconomicImpactRegister(writer);
+    writer.footer('AIGAMERIA — Economic Impact Evidence Register — no actual contribution claimed without evidence');
   } else {
     title = 'AIGAMERIA Evidence & References Index';
     filename = `AIGAMERIA_Evidence_and_References_Index_${stamp}.pdf`;
@@ -249,6 +328,12 @@ export async function generateSubmissionPdf(
     }
     writer.heading('Missing information and application evidence');
     writer.body('Missing founder identity, nationality, residence, English-test evidence, incorporation, IP ownership, cap table, verified funding, users, revenue, product repositories, signed partners and local legal/tax advice remain pending. Country-specific missing evidence is listed in each visa annex.');
+    writer.heading('Economic impact evidence register sources');
+    const economic = getEconomicImpactSummary();
+    writer.body(`${economic.totalItems} items across ${economic.coveredCategories} categories; ${economic.financialValueCount} financial values traced; actual verified contribution ${economic.actualVerifiedContributionCount}; missing-evidence items ${economic.missingEvidenceItemCount}.`);
+    for (const item of ECONOMIC_IMPACT_EVIDENCE) {
+      writer.small(`${item.id} | ${item.evidenceType} | ${item.sourceUrl} | trace ${item.traceIds.join(', ')} | dossier ${item.dossierReferences.join(', ')}${item.financialValue ? ` | ${formatEconomicMoney(item.financialValue)} ${item.financialValue.basis}` : ' | no financial value'}`);
+    }
     writer.footer('AIGAMERIA — Evidence & References Index — source URLs and last verified dates retained');
   }
 

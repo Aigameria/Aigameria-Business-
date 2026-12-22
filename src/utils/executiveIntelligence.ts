@@ -37,16 +37,18 @@ export interface ExecutiveBrief {
 }
 
 const fmtMetric = (value: number, kind: 'usd' | 'pct' | 'num' = 'usd') => {
-  if (kind === 'pct') return `${value.toFixed(1)}%`;
+  const sign = value < 0 ? '−' : '';
+  const abs = Math.abs(value);
+  if (kind === 'pct') return `${sign}${abs.toFixed(1)}%`;
   if (kind === 'num') {
-    if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
-    if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
-    return value.toFixed(0);
+    if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(2)}M`;
+    if (abs >= 1_000) return `${sign}${(abs / 1_000).toFixed(1)}k`;
+    return `${sign}${abs.toFixed(0)}`;
   }
-  if (value >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(2)}B`;
-  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(2)}M`;
-  if (value >= 1_000) return `$${(value / 1_000).toFixed(1)}k`;
-  return `$${Math.round(value)}`;
+  if (abs >= 1_000_000_000) return `${sign}$${(abs / 1_000_000_000).toFixed(2)}B`;
+  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
+  if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(1)}k`;
+  return `${sign}$${Math.round(abs)}`;
 };
 
 /**
@@ -186,7 +188,7 @@ const questionResponses: {
   build: (brief: ExecutiveBrief, snapshot: BusinessOsSnapshot) => { answer: string; evidence: string; limitation: string };
 }[] = [
   {
-    match: /revenue|mrr|arr|forecast|financial|margin|ebitda|cash|burn|runway/i,
+    match: /revenue|\bmrr\b|\barr\b|forecast|financial|margin|ebitda|cash|burn|runway/i,
     build: (brief) => ({
       answer: brief.findings.find((finding) => finding.id === 'EXEC-F02')?.reasoning ?? brief.summary,
       evidence: brief.findings.find((finding) => finding.id === 'EXEC-F02')?.supportingData.join(' · ') ?? '',
@@ -210,7 +212,7 @@ const questionResponses: {
     }),
   },
   {
-    match: /market|tam|sam|som|competitor|partner/i,
+    match: /market|\btam\b|\bsam\b|\bsom\b|competitor|partner/i,
     build: (_brief, snapshot) => ({
       answer: `The contestable 2027 SAM is $6.40B and 2031 SAM is $15.10B; Base 2031 SOM is ${fmtMetric(snapshot.market.baseSom2031)} (${snapshot.market.baseSomShareOfSam2031Pct.toFixed(2)}% of 2031 SAM). Macro $216.9B is context, not AIGAMERIA TAM.`,
       evidence: `Market method: ${snapshot.market.method} · ${snapshot.market.limitation}`,

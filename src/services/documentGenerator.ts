@@ -11,7 +11,7 @@ import {
   type BusinessOsSnapshot,
 } from '../data/businessOS';
 import { getBusinessDatabase } from './businessDatabase';
-import { getAllBusinessPlanChapters } from '../data/chapters/businessPlanChapters';
+import { getAllBusinessPlanChapters } from '../data/businessPlanChapters';
 import {
   COMPLIANCE_MATRIX,
   LEGAL_RISK_REGISTER,
@@ -325,7 +325,7 @@ async function generatePdf(content: DocumentContent): Promise<Blob> {
     y -= 6;
   }
   const bytes = await doc.save();
-  return new Blob([bytes], { type: MIME.PDF });
+  return new Blob([bytes as unknown as BlobPart], { type: MIME.PDF });
 }
 
 async function generateXlsx(content: DocumentContent): Promise<Blob> {
@@ -369,7 +369,7 @@ async function generateXlsx(content: DocumentContent): Promise<Blob> {
     sheet.getColumn(5).width = 22;
   }
   const buffer = await workbook.xlsx.writeBuffer();
-  return new Blob([buffer], { type: MIME.XLSX });
+  return new Blob([buffer as unknown as BlobPart], { type: MIME.XLSX });
 }
 
 export async function generateBusinessDocument(

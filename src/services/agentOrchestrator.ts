@@ -214,7 +214,10 @@ export function buildAgentRun(
 
   if (agentId === 'ceo-strategy') {
     const firstPriority = brief.priorities[0];
-    add(task(agentId, 1, 'Review and approve the top three executive priorities', firstPriority ? firstPriority.why : 'Resolve the highest-priority initiative and funding evidence blocker.', 'Critical', firstPriority?.due ?? brief.investorReadiness.gaps[0] ?? 'Current quarter', firstPriority ? [firstPriority.initiativeId] : [], true, `Executive brief ${brief.generatedAt}`, 'approval-request'));
+    const firstOperationalTask = brief.operationalTasks.find(
+      (item) => item.id === firstPriority?.initiativeId
+    );
+    add(task(agentId, 1, 'Review and approve the top three executive priorities', firstPriority ? firstPriority.why : 'Resolve the highest-priority initiative and funding evidence blocker.', 'Critical', firstOperationalTask?.due ?? 'Current quarter', firstPriority ? [firstPriority.initiativeId] : [], true, `Executive brief ${brief.generatedAt}`, 'approval-request'));
     add(task(agentId, 2, 'Close funding-diligence evidence blockers', `Resolve: ${brief.investorReadiness.gaps.join('; ')}`, 'High', 'Before external investor meetings', ['INIT-01', 'INIT-08'], true, `${snapshot.dataGaps.length} documented gaps; investor readiness ${brief.investorReadiness.status}`, 'local-task'));
     if (snapshot.liveVerifiedProducts === 0) blockers.push('Product readiness: 0 live-verified products. No product launch can be represented as live.');
   }

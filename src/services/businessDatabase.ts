@@ -304,7 +304,7 @@ export class BusinessDatabase {
         existing?.version ?? null,
         context.note
       );
-      await this.adapter.put(audit);
+      await this.adapter.put(audit as unknown as StoredRecord);
     }
     return record;
   }
@@ -323,7 +323,7 @@ export class BusinessDatabase {
         existing.version,
         context.note
       );
-      await this.adapter.put(audit);
+      await this.adapter.put(audit as unknown as StoredRecord);
     }
     return true;
   }
@@ -368,7 +368,7 @@ export class BusinessDatabase {
       null,
       `Restored ${restored} records from backup exported ${backup.exportedAt}`
     );
-    await this.adapter.put(audit);
+    await this.adapter.put(audit as unknown as StoredRecord);
     return { restored };
   }
 
@@ -414,7 +414,7 @@ export class BusinessDatabase {
         null,
         `Cleared ${existing.length} records`
       );
-      await this.adapter.put(audit);
+      await this.adapter.put(audit as unknown as StoredRecord);
     }
     return existing.length;
   }

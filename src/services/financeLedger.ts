@@ -31,7 +31,7 @@ export interface LedgerSummary {
   byMonth: { month: string; revenue: number; expenses: number; net: number }[];
   byRevenueEngine: { streamId: string; name: string; actualRevenue: number }[];
   byProduct: { productId: string; actualRevenue: number }[];
-  byGeography: { geography: string; actualRevenue: number; expenses: number }[];
+  byGeography: { geography: string; revenue: number; expenses: number }[];
 }
 
 export function validateLedgerEntry(entry: LedgerEntry): string[] {

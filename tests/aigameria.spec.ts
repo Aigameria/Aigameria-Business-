@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 let browserErrors: string[] = [];
@@ -549,7 +550,7 @@ test('economic impact evidence register separates classifications, filters items
 test('offline submission package exports self-contained HTML and opens with network disabled', async ({
   page,
   browser,
-}) => {
+}, testInfo) => {
   test.setTimeout(180_000);
   await page.goto('/');
   await page.locator('.mode-button').filter({ hasText: 'Research' }).click();
@@ -572,6 +573,9 @@ test('offline submission package exports self-contained HTML and opens with netw
   expect((htmlText.match(/class="economic-category-card"/g) ?? []).length).toBe(12);
   expect(htmlText).not.toContain('<script src=');
   expect(htmlText).not.toContain('<link rel="stylesheet"');
+  const stableHtmlPath = testInfo.outputPath('AIGAMERIA_Offline_Submission_Dossier.html');
+  await mkdir(dirname(stableHtmlPath), { recursive: true });
+  await writeFile(stableHtmlPath, htmlText);
 
   const offlineContext = await browser.newContext({
     viewport: page.viewportSize() ?? { width: 402, height: 874 },
@@ -584,7 +588,7 @@ test('offline submission package exports self-contained HTML and opens with netw
     if (!request.url().startsWith('file:')) nonFileRequests.push(request.url());
   });
   offlinePage.on('pageerror', (error) => offlineErrors.push(error.message));
-  await offlinePage.goto(`file://${htmlPath}`);
+  await offlinePage.goto(`file://${stableHtmlPath}`);
   await offlineContext.setOffline(true);
   await expect(offlinePage.locator('h1')).toContainText('Offline Submission Dossier');
   await expect(offlinePage.locator('[data-chapter]')).toHaveCount(22);

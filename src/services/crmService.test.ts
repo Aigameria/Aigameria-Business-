@@ -154,7 +154,7 @@ test('investor pipeline and funding progress only count entered commitments and 
       status: 'Open',
       investorIds: ['INV-1'],
       diligenceChecklist: [
-        { id: 'D-1', label: 'Incorporate', status: 'Received', evidenceReference: 'DOC-1' },
+        { id: 'D-1', label: 'Incorporate', status: 'Verified', evidenceReference: 'DOC-1' },
         { id: 'D-2', label: 'Cap table', status: 'Blocked' },
       ],
     },

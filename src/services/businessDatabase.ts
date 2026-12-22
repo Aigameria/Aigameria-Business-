@@ -379,17 +379,20 @@ export class BusinessDatabase {
     context: SaveContext = {}
   ): Promise<{ imported: number; replaced: boolean }> {
     if (!Array.isArray(records)) throw new Error('Import payload must be an array');
-    if (mode === 'replace') {
-      const existing = await this.list(collection);
-      for (const record of existing) await this.adapter.delete(record.id);
-    }
     const seen = new Set<string>();
-    let imported = 0;
     for (const data of records) {
       const id = typeof data.id === 'string' ? data.id : '';
       if (!id) throw new Error('Every imported record requires a string id');
       if (seen.has(id)) throw new Error(`Duplicate import id: ${id}`);
       seen.add(id);
+    }
+    if (mode === 'replace') {
+      const existing = await this.list(collection);
+      for (const record of existing) await this.adapter.delete(record.id);
+    }
+    let imported = 0;
+    for (const data of records) {
+      const id = typeof data.id === 'string' ? data.id : '';
       await this.save(collection, id, data, {
         actor: context.actor ?? 'Data import',
         note: context.note ?? `Imported into ${collection} (${mode})`,

@@ -94,8 +94,8 @@ test('legal documents and contracts require references before counsel review, ex
     currency: 'USD',
     updatedAt: now,
   };
-  assert.throws(() => transitionContract(contract, 'Signed', {}), /document reference/);
   const sent = transitionContract(contract, 'Sent', { at: now });
+  assert.throws(() => transitionContract(sent, 'Signed', {}), /document reference/);
   const signed = transitionContract(sent, 'Signed', {
     documentReference: 'FILE-1',
     approvalReference: 'APPROVAL-1',

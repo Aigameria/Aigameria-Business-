@@ -94,6 +94,7 @@ test('aging, budget variance, forecast comparison and funding reconcile from ent
     entry({ id: 'AR-1', date: '2027-01-10', type: 'revenue', paymentStatus: 'receivable', dueDate: '2027-01-10', amount: 250 }),
     entry({ id: 'AP-1', date: '2027-01-10', type: 'expense', paymentStatus: 'payable', dueDate: '2027-01-10', amount: 120 }),
     entry({ id: 'EXP-2', date: '2027-01-12', type: 'expense', category: 'AI inference', amount: 120, paymentStatus: 'paid' }),
+    entry({ id: 'EXP-3', date: '2027-01-18', type: 'expense', category: 'AI inference', amount: 500, paymentStatus: 'paid' }),
   ];
   const aging = calculateAging(entries, 'receivable', '2027-02-15');
   assert.equal(aging.days31to60, 250);
@@ -102,9 +103,9 @@ test('aging, budget variance, forecast comparison and funding reconcile from ent
 
   const budgets = [{ id: 'BUD-1', period: '2027-01', category: 'AI inference', amount: 100 }];
   const variance = calculateBudgetVariance(entries, budgets);
-  assert.equal(variance[0].actual, 120);
-  assert.equal(variance[0].variance, -20);
-  assert.equal(variance[0].utilizationPct, 120);
+  assert.equal(variance[0].actual, 620);
+  assert.equal(variance[0].variance, -520);
+  assert.equal(variance[0].utilizationPct, 620);
   const alerts = buildFinancialAlerts({ entries, openingCashBalance: 1000, budgetVariance: variance });
   assert.ok(alerts.some((alert) => alert.code === 'BUDGET_OVER'));
   assert.ok(alerts.some((alert) => alert.code === 'RUNWAY_CAUTION' || alert.code === 'LOW_RUNWAY'));

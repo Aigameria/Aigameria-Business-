@@ -229,6 +229,9 @@ export async function generateSubmissionPdf(
   const writer = await createWriter(doc);
   const date = new Date(generatedAt);
   const stamp = Number.isNaN(date.getTime()) ? generatedAt : date.toISOString().slice(0, 10);
+  const metadataDate = Number.isNaN(date.getTime())
+    ? new Date('2026-12-22T00:00:00.000Z')
+    : date;
   let title = 'AIGAMERIA Submission Dossier';
   let filename = `AIGAMERIA_Submission_${stamp}.pdf`;
 
@@ -336,6 +339,15 @@ export async function generateSubmissionPdf(
     }
     writer.footer('AIGAMERIA — Evidence & References Index — source URLs and last verified dates retained');
   }
+
+  doc.setTitle(title);
+  doc.setAuthor('AIGAMERIA');
+  doc.setSubject('AIGAMERIA submission dossier and evidence-labeled business plan');
+  doc.setCreator('AIGAMERIA Submission Dossier Exporter');
+  doc.setProducer('AIGAMERIA pdf-lib');
+  doc.setKeywords(['AIGAMERIA', 'submission', 'evidence-labeled', 'offline-ready']);
+  doc.setCreationDate(metadataDate);
+  doc.setModificationDate(metadataDate);
 
   const bytes = await doc.save();
   const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });

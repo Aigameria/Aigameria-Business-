@@ -546,6 +546,102 @@ test('economic impact evidence register separates classifications, filters items
   await expectNoHorizontalOverflow(page);
 });
 
+test('offline submission package exports self-contained HTML and opens with network disabled', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  await page.goto('/');
+  await page.locator('.mode-button').filter({ hasText: 'Research' }).click();
+  await expect(page.locator('.research-shell')).toBeVisible();
+  await page.getByRole('button', { name: 'Submission Dossier (22)' }).click();
+  await expect(page.locator('.submission-shell')).toBeVisible();
+
+  const htmlDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Standalone HTML' }).click();
+  const htmlDownload = await htmlDownloadPromise;
+  expect(htmlDownload.suggestedFilename()).toContain('AIGAMERIA_Offline_Submission_Dossier_');
+  expect(htmlDownload.suggestedFilename()).toContain('.html');
+  const htmlPath = await htmlDownload.path();
+  expect(htmlPath).not.toBeNull();
+  const htmlText = await readFile(htmlPath as string, 'utf8');
+  expect(htmlText).toContain('<!doctype html>');
+  expect((htmlText.match(/data-chapter="/g) ?? []).length).toBe(22);
+  expect((htmlText.match(/data-visa-profile="/g) ?? []).length).toBe(6);
+  expect((htmlText.match(/data-economic-evidence="/g) ?? []).length).toBe(30);
+  expect((htmlText.match(/class="economic-category-card"/g) ?? []).length).toBe(12);
+  expect(htmlText).not.toContain('<script src=');
+  expect(htmlText).not.toContain('<link rel="stylesheet"');
+
+  const offlineContext = await browser.newContext({
+    offline: true,
+    viewport: page.viewportSize() ?? { width: 402, height: 874 },
+  });
+  const offlinePage = await offlineContext.newPage();
+  const nonFileRequests: string[] = [];
+  const offlineErrors: string[] = [];
+  offlinePage.on('request', (request) => {
+    if (!request.url().startsWith('file:')) nonFileRequests.push(request.url());
+  });
+  offlinePage.on('pageerror', (error) => offlineErrors.push(error.message));
+  await offlinePage.goto(`file://${htmlPath}`);
+  await expect(offlinePage.locator('h1')).toContainText('Offline Submission Dossier');
+  await expect(offlinePage.locator('[data-chapter]')).toHaveCount(22);
+  await expect(offlinePage.locator('[data-visa-profile]')).toHaveCount(6);
+  await expect(offlinePage.locator('[data-economic-evidence]')).toHaveCount(30);
+  await expect(offlinePage.locator('.economic-category-card')).toHaveCount(12);
+  await expect(offlinePage.locator('.economic-missing-warning')).toHaveCount(12);
+  await expect(offlinePage.locator('.overview-grid')).toContainText('0 issues');
+  await expect(offlinePage.locator('[data-chart="financial-trajectory"] svg')).toHaveCount(1);
+  await expect(offlinePage.locator('#visa-profiles')).toContainText('United Kingdom');
+  await expect(offlinePage.locator('#references')).toContainText('REF-01');
+  expect(nonFileRequests).toEqual([]);
+  expect(offlineErrors).toEqual([]);
+
+  const brokenAnchors = await offlinePage.evaluate(() =>
+    Array.from(document.querySelectorAll('a[href^="#"]'))
+      .map((anchor) => anchor.getAttribute('href')?.slice(1) ?? '')
+      .filter((id) => !document.getElementById(id))
+  );
+  expect(brokenAnchors).toEqual([]);
+  expect(
+    await offlinePage.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    )
+  ).toBeLessThanOrEqual(1);
+
+  await offlinePage.evaluate(() => {
+    document.documentElement.dir = 'rtl';
+  });
+  await expect(offlinePage.locator('html')).toHaveAttribute('dir', 'rtl');
+  expect(
+    await offlinePage.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    )
+  ).toBeLessThanOrEqual(1);
+  await offlinePage.evaluate(() => {
+    document.documentElement.dir = 'ltr';
+    document.documentElement.style.setProperty('scroll-behavior', 'auto');
+  });
+  await offlinePage.locator('.toc a[href="#chapter-22"]').click();
+  await expect(offlinePage.locator('#chapter-22')).toBeInViewport();
+  await offlinePage.locator('.toc a[href="#economic-impact-register"]').click();
+  await expect(offlinePage.locator('#economic-impact-register')).toBeInViewport();
+  await offlineContext.close();
+
+  const packageDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Offline Submission Package' }).click();
+  const packageDownload = await packageDownloadPromise;
+  expect(packageDownload.suggestedFilename()).toContain('AIGAMERIA_Offline_Submission_Package_');
+  expect(packageDownload.suggestedFilename()).toContain('.zip');
+  const packagePath = await packageDownload.path();
+  expect(packagePath).not.toBeNull();
+  const packageBytes = await readFile(packagePath as string);
+  expect(packageBytes.subarray(0, 4).toString()).toBe('PK\u0003\u0004');
+  await expect(page.locator('.submission-shell')).toContainText('Offline package generated');
+  await expectNoHorizontalOverflow(page);
+});
+
 test('submission dossier renders 22 chapters, sourced visa profiles, interactive finance and valid PDFs', async ({
   page,
 }) => {

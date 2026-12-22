@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Download, Printer } from 'lucide-react';
+import { ArrowLeft, Download, Package, Printer } from 'lucide-react';
 import {
   buildSubmissionChapters,
   submissionFinancialSummary,
@@ -16,6 +16,11 @@ import {
   generateSubmissionPdf,
   type SubmissionPdfKind,
 } from '../../services/submissionPdf';
+import {
+  buildOfflineSubmissionPackage,
+  downloadOfflineSubmissionPackage,
+  downloadStandaloneSubmissionHtml,
+} from '../../services/offlineSubmissionPackage';
 
 type SubmissionMetric = 'recognizedRevenue' | 'ebitda' | 'endingCash';
 
@@ -178,6 +183,35 @@ export const SubmissionDossierView: React.FC<SubmissionDossierViewProps> = ({
     setBusy(null);
   };
 
+  const exportOfflineHtml = () => {
+    setError(null);
+    setStatus('');
+    setBusy('standalone-html');
+    try {
+      downloadStandaloneSubmissionHtml(new Date().toISOString());
+      setStatus('Standalone offline HTML dossier generated.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    }
+    setBusy(null);
+  };
+
+  const exportOfflinePackage = async () => {
+    setError(null);
+    setStatus('');
+    setBusy('offline-package');
+    try {
+      const result = await buildOfflineSubmissionPackage(new Date().toISOString());
+      downloadOfflineSubmissionPackage(result);
+      setStatus(
+        `Offline package generated: ${result.files.length} files (${Math.round(result.blob.size / 1024)} KB), manifest and SHA-256 checksums included.`
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    }
+    setBusy(null);
+  };
+
   return (
     <div className="research-shell submission-shell">
       <div className="print-cover" aria-hidden="true">
@@ -221,6 +255,14 @@ export const SubmissionDossierView: React.FC<SubmissionDossierViewProps> = ({
           <button type="button" className="button button-glass" disabled={busy !== null} onClick={() => void download('evidence-index')}>
             <Download aria-hidden="true" />
             {busy === 'evidence-index' ? 'Generating index…' : 'Evidence & References PDF'}
+          </button>
+          <button type="button" className="button button-glass" disabled={busy !== null} onClick={exportOfflineHtml}>
+            <Download aria-hidden="true" />
+            {busy === 'standalone-html' ? 'Generating HTML…' : 'Standalone HTML'}
+          </button>
+          <button type="button" className="button button-glass" disabled={busy !== null} onClick={() => void exportOfflinePackage()}>
+            <Package aria-hidden="true" />
+            {busy === 'offline-package' ? 'Generating offline package…' : 'Offline Submission Package'}
           </button>
           <button type="button" className="button button-glass" onClick={onPrint}>
             <Printer aria-hidden="true" />

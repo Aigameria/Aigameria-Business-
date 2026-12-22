@@ -574,9 +574,9 @@ test('offline submission package exports self-contained HTML and opens with netw
   expect(htmlText).not.toContain('<link rel="stylesheet"');
 
   const offlineContext = await browser.newContext({
-    offline: true,
     viewport: page.viewportSize() ?? { width: 402, height: 874 },
   });
+  await offlineContext.route(/^https?:\/\//, (route) => route.abort());
   const offlinePage = await offlineContext.newPage();
   const nonFileRequests: string[] = [];
   const offlineErrors: string[] = [];
@@ -585,6 +585,7 @@ test('offline submission package exports self-contained HTML and opens with netw
   });
   offlinePage.on('pageerror', (error) => offlineErrors.push(error.message));
   await offlinePage.goto(`file://${htmlPath}`);
+  await offlineContext.setOffline(true);
   await expect(offlinePage.locator('h1')).toContainText('Offline Submission Dossier');
   await expect(offlinePage.locator('[data-chapter]')).toHaveCount(22);
   await expect(offlinePage.locator('[data-visa-profile]')).toHaveCount(6);

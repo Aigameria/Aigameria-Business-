@@ -36,6 +36,7 @@ const ascii = (value: string) =>
     .replace(/\u2212/g, '-')
     .replace(/\u2026/g, '...')
     .replace(/\u00A3/g, 'GBP ')
+    .replace(/\u20AC/g, 'EUR ')
     .replace(/[^\x20-\x7E\n\r\t]/g, '');
 
 type PdfDoc = import('pdf-lib').PDFDocument;
@@ -114,8 +115,11 @@ function addProfile(writer: Awaited<ReturnType<typeof createWriter>>, profile: S
   writer.heading(`${profile.country} — ${profile.programName}`);
   writer.body(`Authority: ${profile.authority}`);
   writer.body(`Route type: ${profile.routeType}`);
+  writer.body(`Availability: ${profile.availability}`);
+  writer.body(`Application availability: ${profile.applicationAvailability}`);
   writer.body(`Program status: ${profile.programStatus}`);
   writer.body(`Last verified: ${profile.lastVerified}`);
+  if (profile.sourceUpdated) writer.body(`Official page last updated: ${profile.sourceUpdated}`);
   writer.body(`Official URLs: ${profile.officialUrls.join(' ; ')}`);
   writer.body(`Assessment: ${profile.assessment}`);
   writer.body(`Readiness: ${profile.readinessStatus}`);
@@ -124,7 +128,11 @@ function addProfile(writer: Awaited<ReturnType<typeof createWriter>>, profile: S
     ['Program-specific requirements', profile.programSpecificRequirements],
     ['General recommendations', profile.generalRecommendations],
     ['Business-plan components', profile.businessPlanComponents],
+    ['Government fees', profile.governmentFees],
+    ['Processing times', profile.processingTimes],
+    ['Required evidence', profile.requiredEvidence],
     ['Innovation criteria', profile.innovationCriteria],
+    ['Alternative routes', profile.alternativeRoutes],
     ['Financial requirements', profile.financialRequirements],
     ['Incorporation requirements', profile.incorporationRequirements],
     ['Economic contribution expectations', profile.economicContribution],
@@ -136,7 +144,6 @@ function addProfile(writer: Awaited<ReturnType<typeof createWriter>>, profile: S
     writer.small(label.toUpperCase());
     for (const item of items) writer.body(`- ${item}`);
   }
-  writer.small(`Fees and processing: ${profile.feesAndProcessing}`);
   writer.small(profile.disclaimer);
   writer.pageBreak();
 }

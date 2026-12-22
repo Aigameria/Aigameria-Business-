@@ -111,8 +111,10 @@ const VisaProfiles: React.FC<{
         </summary>
         <div className="visa-profile-body">
           <p><strong>Authority:</strong> {profile.authority}</p>
-          <p><strong>Route type:</strong> {profile.routeType} · <strong>Last verified:</strong> {profile.lastVerified}</p>
+          <p><strong>Route type:</strong> {profile.routeType} · <strong>Availability:</strong> {profile.availability} · <strong>Last verified:</strong> {profile.lastVerified}</p>
+          <p><strong>Application availability:</strong> {profile.applicationAvailability}</p>
           <p><strong>Program status:</strong> {profile.programStatus}</p>
+          {profile.sourceUpdated ? <p><strong>Official page last updated:</strong> {profile.sourceUpdated}</p> : null}
           <p><strong>Official sources:</strong>{' '}
             {profile.officialUrls.map((url, index) => (
               <React.Fragment key={url}>
@@ -125,7 +127,11 @@ const VisaProfiles: React.FC<{
             <div><span>Official requirements</span><ul>{profile.officialRequirements.map((item) => <li key={item}>{item}</li>)}</ul></div>
             <div><span>AIGAMERIA evidence</span><ul>{profile.aigameriaEvidence.map((item) => <li key={item}>{item}</li>)}</ul></div>
             <div><span>Missing requirements</span><ul>{profile.missingRequirements.map((item) => <li key={item}>{item}</li>)}</ul></div>
-            <div><span>Fees &amp; processing</span><p>{profile.feesAndProcessing}</p><p><strong>Business plan:</strong> {profile.businessPlanComponents.join(' ')}</p></div>
+            <div><span>Government fees</span><ul>{profile.governmentFees.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            <div><span>Processing times</span><ul>{profile.processingTimes.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            <div><span>Required evidence</span><ul>{profile.requiredEvidence.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            <div><span>Alternative routes</span><ul>{profile.alternativeRoutes.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            <div><span>Business plan</span><p>{profile.businessPlanComponents.join(' ')}</p></div>
           </div>
           <p><strong>Assessment:</strong> {profile.assessment}</p>
           <p className="fine-print">{profile.disclaimer}</p>

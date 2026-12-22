@@ -542,6 +542,11 @@ test('submission dossier renders 22 chapters, sourced visa profiles, interactive
   expect(execBytes.subarray(0, 4).toString()).toBe('%PDF');
 
   await page.locator('.visa-profile summary').first().click();
+  const ukProfile = page.locator('.visa-profile').first();
+  await expect(ukProfile).toContainText('Availability: Active');
+  await expect(ukProfile).toContainText('£1,357');
+  await expect(ukProfile).toContainText('3 weeks');
+  await expect(ukProfile).toContainText('Required evidence');
   const annexDownloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: /Download .* visa annex PDF/ }).first().click();
   const annexDownload = await annexDownloadPromise;
@@ -549,6 +554,13 @@ test('submission dossier renders 22 chapters, sourced visa profiles, interactive
   const annexPath = await annexDownload.path();
   const annexBytes = await readFile(annexPath as string);
   expect(annexBytes.subarray(0, 4).toString()).toBe('%PDF');
+
+  await page.locator('.visa-profile summary').nth(1).click();
+  const canadaProfile = page.locator('.visa-profile').nth(1);
+  await expect(canadaProfile).toContainText('Availability: Paused');
+  await expect(canadaProfile).toContainText('Closed to new applicants');
+  await expect(canadaProfile).toContainText('CAD $2,495');
+  await expect(canadaProfile).toContainText('Official page last updated: 2026-07-21');
 
   await expect(page.locator('.submission-shell')).toContainText('United Kingdom');
   await expect(page.locator('.submission-shell')).toContainText('Program paused');

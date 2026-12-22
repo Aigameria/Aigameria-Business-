@@ -104,9 +104,9 @@ function visaExtras(): ChapterBlock[] {
     },
     {
       type: 'table',
-      caption: 'Table 21.1 — Country coverage, official source and AIGAMERIA readiness',
-      headers: ['Country', 'Program', 'Route type', 'Official source', 'Last verified', 'AIGAMERIA readiness'],
-      rows: VISA_COUNTRY_COVERAGE.map((row) => [row.country, row.program, row.routeType, row.officialSource, row.lastVerified, row.readiness]),
+      caption: 'Table 21.1 — Country coverage, availability, official source and AIGAMERIA readiness',
+      headers: ['Country', 'Program', 'Route type', 'Availability', 'Official source', 'Last verified', 'AIGAMERIA readiness'],
+      rows: VISA_COUNTRY_COVERAGE.map((row) => [row.country, row.program, row.routeType, row.availability, row.officialSource, row.lastVerified, row.readiness]),
     },
     {
       type: 'table',

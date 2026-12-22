@@ -49,7 +49,8 @@ test('standalone HTML includes all dossier content, internal links and no extern
     assert.ok(html.includes(category), `Category should be present: ${category}`);
   }
   assert.equal(countMatches(html, /class="economic-missing-warning"/g), 12);
-  assert.ok(html.includes('Validation: 0 issues'));
+  assert.ok(html.includes('>Validation<'));
+  assert.ok(html.includes('0 issues'));
   assert.ok(html.includes('Actual verified contribution'));
   assert.ok(html.includes('GBP 250,000'));
   assert.ok(html.includes('data-chart="financial-trajectory"'));

@@ -249,7 +249,16 @@ export const CommandCenterScene: React.FC<CommandCenterSceneProps> = ({
       return;
     }
     if (action.targetId) {
-      document.getElementById(action.targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const scrollToTarget = () =>
+        document.getElementById(action.targetId!)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      scrollToTarget();
+      // The persistent workspace expands after its IndexedDB bootstrap completes.
+      // Re-align after that layout shift so the selected section is visible.
+      window.setTimeout(scrollToTarget, 250);
+      window.setTimeout(scrollToTarget, 900);
     }
   };
 

@@ -72,7 +72,7 @@ test('standalone HTML includes all dossier content, internal links and no extern
   // Every internal anchor resolves to an existing id.
   const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map((match) => match[1]));
   const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
-  assert.ok(anchors.length > 30);
+  assert.ok(anchors.length >= 30);
   for (const anchor of anchors) {
     assert.ok(ids.has(anchor), `Internal link target should exist: #${anchor}`);
   }

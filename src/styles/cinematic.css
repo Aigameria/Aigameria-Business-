@@ -8296,3 +8296,386 @@ svg {
     font-size: 7px;
   }
 }
+
+
+.uk-track-shell {
+  display: grid;
+  gap: 16px;
+}
+
+.uk-notice {
+  padding: 14px 16px;
+}
+
+.uk-notice p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.uk-summary-panel,
+.uk-section-panel {
+  padding: 18px;
+}
+
+.uk-section-panel {
+  margin-top: 0;
+}
+
+.uk-overview-grid {
+  margin-top: 12px;
+}
+
+.uk-opportunity-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.uk-opportunity-card {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(6, 13, 27, 0.48);
+  overflow: hidden;
+}
+
+.uk-opportunity-card > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.uk-opportunity-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+.uk-opportunity-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.uk-opportunity-title strong {
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.uk-opportunity-title > span:last-child {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.uk-opportunity-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.uk-opportunity-badges .evidence-badge {
+  margin-left: 0;
+}
+
+.uk-opportunity-body {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.uk-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.uk-meta-grid > div {
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(5, 10, 20, 0.42);
+  overflow-wrap: anywhere;
+}
+
+.uk-meta-grid span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--orange-soft);
+}
+
+.uk-meta-grid strong,
+.uk-meta-grid a {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--text);
+}
+
+.uk-meta-grid a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+.uk-meta-grid small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.66rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.uk-section-block,
+.uk-assessment-block,
+.uk-email-draft {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(5, 10, 20, 0.34);
+  overflow-wrap: anywhere;
+}
+
+.uk-section-block h3,
+.uk-assessment-block h3,
+.uk-email-draft h3,
+.uk-application-record h3 {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+}
+
+.uk-section-block p,
+.uk-assessment-block p,
+.uk-email-draft p {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.uk-section-block h4,
+.uk-assessment-block h4,
+.uk-application-record h4 {
+  margin: 10px 0 4px;
+  font-size: 0.7rem;
+  color: var(--text);
+}
+
+.uk-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.uk-grid-2 > div {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(5, 10, 20, 0.34);
+  overflow-wrap: anywhere;
+}
+
+.uk-grid-2 p {
+  margin: 4px 0 0;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.uk-assessment-block .section-heading-row {
+  margin-bottom: 4px;
+}
+
+.uk-email-body {
+  margin: 8px 0 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(2, 6, 14, 0.66);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.uk-checklist,
+.uk-requirement-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uk-checklist li,
+.uk-requirement-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(6, 13, 27, 0.4);
+  overflow-wrap: anywhere;
+}
+
+.uk-checklist input {
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+
+.uk-checklist div,
+.uk-requirement-list li {
+  display: grid;
+  gap: 3px;
+}
+
+.uk-checklist strong,
+.uk-requirement-list strong {
+  font-size: 0.72rem;
+  color: var(--text);
+}
+
+.uk-checklist span,
+.uk-requirement-list span,
+.uk-requirement-list em {
+  font-size: 0.69rem;
+  line-height: 1.5;
+  color: var(--muted);
+  font-style: normal;
+}
+
+.uk-requirement-list em {
+  color: var(--orange-soft);
+}
+
+.uk-application-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.uk-application-controls label,
+.uk-submission-record label {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 280px;
+}
+
+.uk-application-controls label > span,
+.uk-submission-record label > span {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--orange-soft);
+}
+
+.uk-application-controls select,
+.uk-submission-record input[type="text"],
+.uk-submission-record input:not([type]) {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(5, 10, 20, 0.72);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.72rem;
+}
+
+.uk-application-summary {
+  margin-top: 12px;
+}
+
+.uk-application-summary p {
+  font-size: 0.72rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.uk-application-record {
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(5, 10, 20, 0.38);
+  overflow-wrap: anywhere;
+}
+
+.uk-application-record p {
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.uk-application-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.uk-submission-record {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(6, 13, 27, 0.5);
+}
+
+.uk-checkbox-label {
+  display: flex !important;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.uk-audit-trail {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.uk-legacy-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.uk-legacy-summary .mono-note {
+  white-space: normal;
+}
+
+@media (max-width: 900px) {
+  .uk-meta-grid,
+  .uk-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .uk-summary-panel,
+  .uk-section-panel {
+    padding: 14px;
+  }
+}

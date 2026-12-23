@@ -647,6 +647,57 @@ test('offline submission package exports self-contained HTML and opens with netw
   await expectNoHorizontalOverflow(page);
 });
 
+test('UK opportunity track verifies pathways, endorsers, eligibility, drafts and application preparation without sending or submitting', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await page.locator('.mode-button').filter({ hasText: 'Research' }).click();
+  await expect(page.locator('.research-shell')).toBeVisible();
+  await page.getByRole('button', { name: 'UK Opportunity Track' }).click();
+  await expect(page.locator('.uk-track-shell')).toBeVisible();
+  await expect(page.locator('h1')).toContainText('UK Startup Visa');
+  await expect(page.locator('[data-uk-opportunity]')).toHaveCount(16);
+  await expect(page.locator('[data-uk-pathway]')).toHaveCount(5);
+  await expect(page.locator('.uk-pathway-table')).toContainText('Start-up visa (closed to new applicants)');
+  await expect(page.locator('.uk-pathway-table')).toContainText('Innovator Founder visa');
+  await expect(page.locator('[data-uk-opportunity="ukes"] summary')).toContainText('UK Endorsing Services');
+  await expect(page.locator('[data-uk-opportunity="innovator-international"] summary')).toContainText('Innovator International');
+  await expect(page.locator('[data-uk-opportunity="envestors"] summary')).toContainText('Envestors Limited');
+  await expect(page.locator('[data-uk-opportunity="gep"] summary')).toContainText('Global Entrepreneur Programme');
+  await expect(page.locator('[data-uk-opportunity="uk-start-up-visa-closed"] summary')).toContainText('Start-up visa (closed to new applicants)');
+  await expect(page.locator('[data-uk-email-draft]')).toHaveCount(15);
+  await expect(page.locator('[data-uk-missing-item]')).toHaveCount(17);
+  await expect(page.locator('[data-uk-email-integration]')).toHaveCount(6);
+  await expect(page.locator('.uk-section-panel')).toContainText('Provider status: not connected');
+  await expect(page.locator('.uk-opportunity-card[data-uk-opportunity="ukes"] summary')).toContainText('Potentially Eligible');
+  await expect(page.locator('.uk-opportunity-card[data-uk-opportunity="gep"] summary')).toContainText('Not Eligible');
+  await expectNoHorizontalOverflow(page);
+
+  await page.getByLabel('Filter UK opportunities by eligibility').selectOption('Potentially Eligible');
+  await expect(page.locator('[data-uk-opportunity]')).toHaveCount(5);
+  await page.getByLabel('Filter UK opportunities by eligibility').selectOption('All');
+  await expect(page.locator('[data-uk-opportunity]')).toHaveCount(16);
+
+  await page.getByLabel('Select opportunity for application preparation').selectOption('ukes');
+  await page.getByRole('button', { name: 'Prepare application pack' }).click();
+  await expect(page.locator('[data-uk-application-status]')).toHaveAttribute('data-uk-application-status', 'APPLICATION_PREPARED');
+  await expect(page.locator('.uk-application-record')).toContainText('No application has been submitted');
+  await page.getByRole('button', { name: 'Request submission approval' }).click();
+  await expect(page.locator('[data-uk-application-status]')).toHaveAttribute('data-uk-application-status', 'AWAITING_SUBMISSION_APPROVAL');
+  await expect(page.locator('.uk-application-record')).toContainText('No application has been submitted by this workflow');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download UK Report' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain('AIGAMERIA_UK_Opportunity_and_Eligibility_Report_');
+  const reportPath = await download.path();
+  const report = await readFile(reportPath as string, 'utf8');
+  expect(report).toContain('Emails actually sent: 0');
+  expect(report).toContain('Applications submitted: 0');
+  await expectNoHorizontalOverflow(page);
+});
+
 test('submission dossier renders 22 chapters, sourced visa profiles, interactive finance and valid PDFs', async ({
   page,
 }) => {

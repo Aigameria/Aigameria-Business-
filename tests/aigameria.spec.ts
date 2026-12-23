@@ -669,7 +669,7 @@ test('UK opportunity track verifies pathways, endorsers, eligibility, drafts and
   await expect(page.locator('[data-uk-email-draft]')).toHaveCount(15);
   await expect(page.locator('[data-uk-missing-item]')).toHaveCount(17);
   await expect(page.locator('[data-uk-email-integration]')).toHaveCount(6);
-  await expect(page.locator('.uk-section-panel')).toContainText('Provider status: not connected');
+  await expect(page.locator('[aria-labelledby="uk-email-integration-heading"]')).toContainText('Provider status: not connected');
   await expect(page.locator('.uk-opportunity-card[data-uk-opportunity="ukes"] summary')).toContainText('Potentially Eligible');
   await expect(page.locator('.uk-opportunity-card[data-uk-opportunity="gep"] summary')).toContainText('Not Eligible');
   await expectNoHorizontalOverflow(page);

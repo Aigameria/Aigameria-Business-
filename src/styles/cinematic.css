@@ -8300,7 +8300,12 @@ svg {
 
 .uk-track-shell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+
+.uk-track-shell > * {
+  min-width: 0;
 }
 
 .uk-notice {

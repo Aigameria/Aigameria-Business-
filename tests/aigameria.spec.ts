@@ -822,7 +822,7 @@ test('live server workspace authenticates, persists founder facts and gates emai
   await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'APPROVED');
 
   await page.getByLabel('Execution endorsing body').selectOption('ukes');
-  await expect(dashboard).toContainText('No server execution workflow exists yet for UKES Innovator Founder endorsement');
+  await expect(page.locator('.uk-execution-dashboard')).toContainText('No server execution workflow exists yet for UKES Innovator Founder endorsement');
   await page.getByRole('button', { name: 'Initialize execution workflow' }).click();
   await expect(page.locator('[data-uk-cloud-workflow-status]')).toHaveAttribute('data-uk-cloud-workflow-status', 'FACT_COLLECTION');
   await expect(page.locator('[data-uk-cloud-workflow-status]')).toContainText('founder facts still UNKNOWN');

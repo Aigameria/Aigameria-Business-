@@ -149,7 +149,9 @@ export const UkCloudWorkspacePanel: React.FC<UkCloudWorkspacePanelProps> = ({ ba
   const approved = facts.filter((fact) => fact.status === 'APPROVED').length;
   const unknown = facts.filter((fact) => fact.status === 'UNKNOWN').length;
   const pendingTasks = workspace.tasks.filter((task) => task.status === 'OPEN').length;
-  const emailCounts = backend.emailStatus?.counts ?? workspace.emailCounts;
+  const totalDrafts = backend.emailStatus?.counts.totalDrafts ?? workspace.emailDrafts.length;
+  const sentCount = backend.emailStatus?.counts.sent ?? workspace.emailCounts.sent;
+  const replyCount = backend.emailStatus?.counts.replies ?? workspace.emailCounts.replies;
 
   return (
     <section className="glass-panel uk-cloud-panel" data-uk-backend-status="READY">
@@ -181,7 +183,7 @@ export const UkCloudWorkspacePanel: React.FC<UkCloudWorkspacePanelProps> = ({ ba
         <div><span>Execution workflows</span><strong>{workspace.workflows.length}</strong><small>{workspace.workflows[0]?.status ?? 'None initialized'}</small></div>
         <div><span>Pending tasks</span><strong>{pendingTasks}</strong><small>{workspace.tasks.length} total tasks · {workspace.notifications.filter((item) => !item.readAt).length} unread alerts</small></div>
         <div><span>AI provider</span><strong>{backend.aiHealth?.status ?? 'UNKNOWN'}</strong><small>{backend.aiHealth?.provider ? `${backend.aiHealth.provider}/${backend.aiHealth.model}` : 'Deterministic local fallback only'}</small></div>
-        <div><span>Email provider</span><strong>{backend.emailStatus?.status ?? 'UNKNOWN'}</strong><small>{emailCounts.totalDrafts} drafts · {emailCounts.sent} provider-accepted · {emailCounts.replies} replies</small></div>
+        <div><span>Email provider</span><strong>{backend.emailStatus?.status ?? 'UNKNOWN'}</strong><small>{totalDrafts} drafts · {sentCount} provider-accepted · {replyCount} replies</small></div>
       </div>
       {backend.aiHealth ? (
         <p className="fine-print" data-uk-ai-health={backend.aiHealth.status}>

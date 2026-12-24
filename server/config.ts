@@ -76,7 +76,17 @@ const readProvider = (
   prefix = ''
 ): AiProviderConfig | null => {
   const key = (suffix: string) => `${prefix}${suffix}`;
-  const providerRaw = clean(env[key('AI_PROVIDER')]) || clean(env[key('PROVIDER')]) || 'openai';
+  const defaultProvider =
+    clean(env[key('AI_API_KEY')]) || clean(env[key('API_KEY')])
+      ? 'openai'
+      : clean(env.OPENAI_API_KEY)
+        ? 'openai'
+        : clean(env.GEMINI_API_KEY)
+          ? 'gemini'
+          : clean(env.AIGAMERIA_AI_API_KEY)
+            ? 'aigameria'
+            : 'openai';
+  const providerRaw = clean(env[key('AI_PROVIDER')]) || clean(env[key('PROVIDER')]) || defaultProvider;
   const normalized =
     providerRaw === 'gemini'
       ? 'gemini'

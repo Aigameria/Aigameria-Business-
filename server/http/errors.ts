@@ -67,6 +67,12 @@ export function errorHandler(
       method: req.method,
       path: req.route?.path ?? req.path,
       errorName: error instanceof Error ? error.name : 'UnknownError',
+      errorCode:
+        error && typeof error === 'object' && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : undefined,
+      errorMessage:
+        error instanceof Error ? error.message.replace(/\s+/g, ' ').slice(0, 300) : undefined,
     })
   );
   res.status(500).json({

@@ -11,7 +11,7 @@
     "lint": "tsc --noEmit",
     "start": "tsx server/index.ts",
     "test:unit": "tsx --test src/model/*.test.ts src/data/*.test.ts src/services/*.test.ts",
-    "test:server": "tsx --test server/*.test.ts",
+    "test:server": "tsx --test --test-concurrency=1 server/*.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

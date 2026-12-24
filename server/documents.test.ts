@@ -236,7 +236,11 @@ test('configured AI provider receives untrusted document text separately from th
   assert.match(captured!.messages[0].content, /evidence-review assistant/);
   assert.equal(captured!.messages[0].content.includes('Acme Games'), false);
   assert.match(captured!.messages[1].content, /<document/);
-  assert.equal(captured!.messages[1].content.includes('</document>'), false);
+  assert.equal(
+    (captured!.messages[1].content.match(/<\/document>/g) ?? []).length,
+    1,
+    'the document payload may only be closed by the system wrapper, not by injected content'
+  );
   assert.equal(
     analyze.body.suggestions.some(
       (item: { modelProvider: string; status: string }) =>

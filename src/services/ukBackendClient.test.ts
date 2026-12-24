@@ -20,6 +20,11 @@ test('backend mode resolves same-origin and remote API bases without exposing se
   const remote = resolveUkBackendConfig({ VITE_UK_API_BASE: 'https://api.example.test///' });
   assert.equal(remote.enabled, true);
   assert.equal(remote.baseUrl, 'https://api.example.test');
+  const cookieMode = resolveUkBackendConfig({}, { serverModeCookie: true });
+  assert.equal(cookieMode.enabled, true);
+  assert.equal(cookieMode.baseUrl, '');
+  const noCookie = resolveUkBackendConfig({}, { serverModeCookie: false });
+  assert.equal(noCookie.enabled, false);
 });
 
 test('backend errors describe status and code honestly', () => {

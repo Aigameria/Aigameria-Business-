@@ -34,6 +34,7 @@ export default defineConfig({
           AUTO_MIGRATE: 'true',
           COOKIE_SECURE: 'false',
           COOKIE_SAME_SITE: 'Lax',
+          DATABASE_SSL: 'false',
           APP_BASE_URL: serverUrl,
           APP_ORIGIN: serverUrl,
           UK_ENCRYPTION_KEY:

@@ -114,12 +114,15 @@ Git revert or redeploy of the previous tag/commit (see bottom).
 ## Environment
 
 See `.env.example` for the complete server-side variable list. Required for a
-live backend: `DATABASE_URL`, `UK_ENCRYPTION_KEY`, `APP_BASE_URL`, and
-`VITE_UK_API_BASE=/` when the Docker image serves the frontend. Live AI needs one
-provider key (`AI_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY`). Live Gmail
-needs Google OAuth client credentials and a redirect URI; live Outlook needs
-Microsoft OAuth credentials and redirect URI. Webhook secrets are required only
-for push/webhook verification; polling (`/replies/sync`) works without them.
+live backend: `DATABASE_URL`, `UK_ENCRYPTION_KEY`, `APP_BASE_URL`. When the
+Docker image serves the frontend and `DATABASE_URL` is configured, the server
+sets a non-sensitive `aigameria_server_mode=1` cookie so the same-origin
+frontend automatically uses the live API; `VITE_UK_API_BASE=/` at build time is
+also supported. Live AI needs one provider key (`AI_API_KEY` / `OPENAI_API_KEY`
+/ `GEMINI_API_KEY`). Live Gmail needs Google OAuth client credentials and a
+redirect URI; live Outlook needs Microsoft OAuth credentials and redirect URI.
+Webhook secrets are required only for push/webhook verification; polling
+(`/replies/sync`) works without them.
 
 ## Deployment
 

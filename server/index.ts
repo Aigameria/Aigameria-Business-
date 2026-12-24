@@ -48,6 +48,12 @@ main().catch((error) => {
       level: 'error',
       event: 'server_start_failed',
       errorName: error instanceof Error ? error.name : 'UnknownError',
+      errorCode:
+        error && typeof error === 'object' && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : undefined,
+      errorMessage:
+        error instanceof Error ? error.message.replace(/\s+/g, ' ').slice(0, 300) : String(error),
     })
   );
   process.exit(1);

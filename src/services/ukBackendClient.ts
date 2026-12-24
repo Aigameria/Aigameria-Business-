@@ -52,15 +52,33 @@ export function getUkBackendCsrfToken(): string | null {
   return csrfToken;
 }
 
+const readServerModeCookie = (): boolean => {
+  if (typeof document === 'undefined' || typeof document.cookie !== 'string') return false;
+  return document.cookie
+    .split(';')
+    .map((item) => item.trim())
+    .includes('aigameria_server_mode=1');
+};
+
 /**
- * Backend mode is enabled only with explicit public configuration. The static
- * preview keeps local prototype mode and never probes an absent API.
+ * Backend mode is enabled by explicit public configuration, or by the
+ * same-origin server setting a non-sensitive mode cookie when its database is
+ * configured. The static preview keeps local prototype mode and never probes
+ * an absent API.
  */
 export function resolveUkBackendConfig(
-  env: Record<string, string | undefined> = (import.meta.env ?? {}) as Record<string, string | undefined>
+  env: Record<string, string | undefined> = (import.meta.env ?? {}) as Record<string, string | undefined>,
+  runtime: { serverModeCookie?: boolean } = { serverModeCookie: readServerModeCookie() }
 ): UkBackendConfigResult {
   const raw = env.VITE_UK_API_BASE?.trim() ?? '';
   if (!raw) {
+    if (runtime.serverModeCookie) {
+      return {
+        enabled: true,
+        baseUrl: '',
+        reason: 'Same-origin production server mode enabled by the server workspace cookie.',
+      };
+    }
     return {
       enabled: false,
       baseUrl: '',

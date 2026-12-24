@@ -116,6 +116,17 @@ export function createApp(deps: AppDependencies): Express {
   if (config.serveStatic) {
     const distDir = path.resolve(process.cwd(), 'dist');
     if (fs.existsSync(distDir)) {
+      if (db.configured) {
+        app.use((req, res, next) => {
+          if (req.method === 'GET' && !req.path.startsWith('/api/')) {
+            res.setHeader(
+              'Set-Cookie',
+              `aigameria_server_mode=1; Path=/; SameSite=Lax; Max-Age=31536000${config.cookieSecure ? '; Secure' : ''}`
+            );
+          }
+          next();
+        });
+      }
       app.use(express.static(distDir, { index: false, maxAge: '1h' }));
       app.get('*', (req, res, next) => {
         if (req.path.startsWith('/api/')) {

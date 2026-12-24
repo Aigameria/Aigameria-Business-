@@ -19,7 +19,7 @@ import {
 test('UK opportunity database passes validation and preserves the official active endorsing bodies', () => {
   assert.deepEqual(validateUkOpportunities(), []);
   assert.equal(UK_OPPORTUNITIES.length, 16);
-  assert.equal(UK_VERIFICATION_DATE, '2026-12-22');
+  assert.equal(UK_VERIFICATION_DATE, '2026-12-24');
   assert.equal(AIGAMERIA_DOSSIER_ARTIFACTS.length, 13);
   assert.ok(UK_LEGACY_ENDORSING_BODIES.length >= 50);
   assert.ok(UK_MISSING_DOCUMENT_CHECKLIST.length >= 15);

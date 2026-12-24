@@ -6,7 +6,7 @@ import { MISSING_INFORMATION_REGISTER, REFERENCES } from './registers';
 import { STARTUP_VISA_PROFILES } from './startupVisaProfiles';
 import { runAllScenarios } from '../model/financialModel';
 
-export const UK_VERIFICATION_DATE = '2026-12-22';
+export const UK_VERIFICATION_DATE = '2026-12-24';
 export const UK_MILESTONE3_BASELINE = '1768bc0';
 
 export type UkOpportunityCategory =
@@ -266,7 +266,7 @@ export const UK_OPPORTUNITIES: UkOpportunity[] = [
     ],
     missingFields: ['Official visa overview does not publish a direct contact email; use the GOV.UK UKVI contact page.'],
     verificationNotes:
-      'Official GOV.UK overview and eligibility pages verified; no Start-up visa is treated as available. Visa fees and endorsement fees are official; healthcare surcharge is additional.',
+      'Official GOV.UK overview and eligibility pages verified; no Start-up visa is treated as available. Visa fees (£1,357 outside UK; £1,693 extend/switch), £1,000 endorsement fee and £500 per mandatory contact-point meeting revalidated 24 December 2026; healthcare surcharge is additional.',
     priority: 'Highest',
     outreachFocus:
       'Innovator Founder visa eligibility, endorsement sequencing, maintenance/funding evidence and English requirement.',
@@ -494,7 +494,7 @@ export const UK_OPPORTUNITIES: UkOpportunity[] = [
       'Expected assessment response time not published on captured page.',
     ],
     verificationNotes:
-      'Official GOV.UK list confirms UKES as a Business Endorsing Body; official UKES pages confirm contact email, criteria, documents and portal.',
+      'Official GOV.UK list confirms UKES as a Business Endorsing Body (list last updated 7 August 2026); official UKES pages confirm contact email, criteria, documents, portal and the 100-page indexed plan limit. Revalidated 24 December 2026; assessment fee and response time remain unpublished on the captured page.',
     priority: 'Highest',
     outreachFocus:
       'UKES assessment criteria, TRL/R&D/IP expectations, 100-page plan format, fee amount, timeline and whether a pre-launch international founder can apply remotely.',
@@ -547,13 +547,14 @@ export const UK_OPPORTUNITIES: UkOpportunity[] = [
       'https://www.innovatorinternational.com/apply-online/',
       'https://www.innovatorinternational.com/contact-us/',
       'https://www.innovatorinternational.com/privacy-policy/',
+      'https://www.innovatorinternational.com/wp-content/uploads/2026/01/II-Innovator-Founder-Application-Packv3.7.pdf.pdf',
       'https://www.gov.uk/government/publications/endorsing-bodies-innovator-founder-and-scale-up-visas/innovator-founder-and-scale-up-visas-endorsing-bodies',
     ],
     missingFields: [
       'Full application document checklist is inside the downloadable Application Pack; not all items are repeated on captured pages.',
     ],
     verificationNotes:
-      'Official GOV.UK list confirms Innovator International; official site confirms fees, process, contact page, phone and privacy-policy email info@innovatorinternational.com.',
+      'Official GOV.UK list confirms Innovator International; official site confirms fees, process, contact page, phone, privacy-policy email info@innovatorinternational.com and the current Application Pack v3.7 link. Revalidated 24 December 2026.',
     priority: 'Highest',
     outreachFocus:
       'Application Pack requirements, £1,000 + VAT assessment fee, 4-week average timeline, financial-resource evidence and remote application for an international pre-launch founder.',
@@ -618,7 +619,7 @@ export const UK_OPPORTUNITIES: UkOpportunity[] = [
       'General contact page returned HTTP 403 on capture; phone/address are published on About page.',
     ],
     verificationNotes:
-      'Official GOV.UK list confirms Envestors Limited; official pages confirm fees, process, 4–6 week timeframe, requirements and phone/address. Email is taken from the official regulated-entity page.',
+      'Official GOV.UK list confirms Envestors Limited; official FAQ and pages confirm fees (£1,000 + £500 + £500 + £1,000), 4–6 week timeframe, capital/funds evidence, requirements and phone/address. Revalidated 24 December 2026; contact email remains from the official regulated-entity page and must be confirmed before sending.',
     priority: 'Highest',
     outreachFocus:
       '3-year capital evidence, source of first 12 months’ funding, 3-month held-funds evidence, £3,000 total endorsement fees, 4–6 week assessment and remote application.',

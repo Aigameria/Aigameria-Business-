@@ -9,6 +9,7 @@ import { createDocumentRouter } from './documents';
 import { createFounderRouter } from './founder';
 import { createPlanningRouter } from './planning';
 import { createWorkflowRouter } from './workflow';
+import { createAiRouter } from './ai';
 
 export function createUkRouter(
   db: Database,
@@ -31,6 +32,7 @@ export function createUkRouter(
   router.use(createFounderRouter(db, config));
   router.use(createPlanningRouter(db, config, ai));
   router.use(createWorkflowRouter(db, config));
+  router.use(createAiRouter(db, config, ai));
 
   return router;
 }

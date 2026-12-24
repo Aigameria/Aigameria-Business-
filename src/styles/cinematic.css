@@ -8850,3 +8850,228 @@ svg {
     padding: 12px;
   }
 }
+
+/* Mission 03 — live server workspace, document intelligence and email approvals */
+.uk-cloud-panel {
+  margin-top: 16px;
+  padding: 18px;
+}
+
+.uk-cloud-actions,
+.uk-cloud-auth-actions,
+.uk-cloud-doc-actions,
+.uk-cloud-draft-actions,
+.uk-cloud-email-toolbar,
+.uk-cloud-email-providers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.uk-cloud-actions .button,
+.uk-cloud-auth-actions .button,
+.uk-cloud-doc-actions .button,
+.uk-cloud-draft-actions .button,
+.uk-cloud-email-toolbar .button {
+  min-height: 36px;
+  padding: 8px 11px;
+  font-size: 0.68rem;
+}
+
+.uk-cloud-auth-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.uk-cloud-auth-form label,
+.uk-cloud-plan-editor label,
+.uk-cloud-draft-actions label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.uk-cloud-auth-form label > span,
+.uk-cloud-plan-editor label > span,
+.uk-cloud-draft-actions label > span {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--orange-soft);
+}
+
+.uk-cloud-auth-form input,
+.uk-cloud-plan-editor input,
+.uk-cloud-plan-editor textarea,
+.uk-cloud-plan-editor select,
+.uk-cloud-draft-actions input,
+.uk-cloud-draft-actions textarea,
+.uk-cloud-draft .uk-fact-inputs input,
+.uk-cloud-draft .uk-fact-inputs textarea,
+.uk-cloud-suggestion .uk-fact-inputs input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(5, 10, 20, 0.72);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.72rem;
+  resize: vertical;
+}
+
+.uk-cloud-auth-actions {
+  grid-column: 1 / -1;
+}
+
+.uk-cloud-doc-list,
+.uk-cloud-suggestions,
+.uk-cloud-drafts,
+.uk-cloud-conversations,
+.uk-cloud-task-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.uk-cloud-doc-card,
+.uk-cloud-suggestion,
+.uk-cloud-draft,
+.uk-cloud-task,
+.uk-cloud-message,
+.uk-cloud-email-provider,
+.uk-cloud-email-account {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(5, 10, 20, 0.38);
+  overflow-wrap: anywhere;
+}
+
+.uk-cloud-doc-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.uk-cloud-doc-head strong {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.uk-cloud-doc-head .mono-note {
+  display: block;
+  margin-top: 2px;
+}
+
+.uk-cloud-quote {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--orange);
+  background: rgba(255, 177, 92, 0.06);
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.uk-cloud-plan-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.uk-cloud-suggestions h4,
+.uk-cloud-conversations h4 {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: var(--text);
+}
+
+.uk-cloud-email-provider,
+.uk-cloud-email-account {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.uk-cloud-email-provider {
+  flex: 1 1 260px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.uk-cloud-email-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.uk-cloud-email-account {
+  flex: 1 1 280px;
+}
+
+.uk-cloud-draft .uk-plan-details {
+  margin-top: 8px;
+}
+
+.uk-cloud-draft-actions {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.uk-cloud-draft-actions .uk-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.uk-cloud-task {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.uk-cloud-task > div,
+.uk-cloud-task > span {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.uk-cloud-message {
+  display: grid;
+  gap: 2px;
+}
+
+@media (max-width: 760px) {
+  .uk-cloud-auth-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .uk-cloud-panel {
+    padding: 12px;
+  }
+
+  .uk-cloud-email-provider .button,
+  .uk-cloud-draft-actions .button {
+    width: 100%;
+    justify-content: center;
+  }
+}

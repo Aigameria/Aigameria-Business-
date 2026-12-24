@@ -472,7 +472,9 @@ export async function transitionWorkflow(input: {
   userId: string;
   workflowId: string;
   actor: string;
-  transition: Omit<UkWorkflowTransitionInput, 'actor'>;
+  transition: Omit<UkWorkflowTransitionInput, 'actor' | 'validationResult'> & {
+    validationResult?: string;
+  };
   readinessOverride?: Partial<UkWorkflowReadinessInput>;
 }): Promise<WorkflowDetail> {
   const { db, userId, workflowId, actor, transition } = input;

@@ -192,3 +192,42 @@ test('business plan edits are versioned, evidence-safe and exportable; missing A
   assert.equal(docx.status, 200);
   assert.equal(docx.body.subarray(0, 2).toString('utf8'), 'PK');
 });
+
+test('UK pathway intelligence exposes provenance, freshness warnings and deterministic AI fallback without live credentials', async () => {
+  const founder = await registerFounder(ctx.app, 'pathways@example.com');
+  const pathways = await founder.agent.get('/api/uk/pathways');
+  assert.equal(pathways.status, 200);
+  assert.equal(pathways.body.verificationDate, '2026-12-24');
+  assert.ok(Array.isArray(pathways.body.opportunities));
+  assert.equal(pathways.body.summary.activeEndorsingBodies >= 3, true);
+  assert.ok(pathways.body.freshnessWarning.length > 20);
+  assert.ok(pathways.body.provenance.official.includes('Official'));
+  assert.match(pathways.body.disclaimer, /No eligibility/i);
+  assert.equal(pathways.body.opportunities.some((item: { id: string }) => item.id === 'uk-start-up-visa-closed'), true);
+
+  const research = await founder.agent
+    .post('/api/uk/ai/analyze')
+    .set('x-csrf-token', founder.csrf)
+    .send({ task: 'uk_pathways' });
+  assert.equal(research.status, 200, JSON.stringify(research.body));
+  assert.equal(research.body.status, 'AI_BLOCKED_LOCAL_FALLBACK');
+  assert.equal(research.body.saved, false);
+  assert.equal(research.body.provider, null);
+  assert.match(research.body.message, /not configured/i);
+  assert.ok(research.body.deterministic.activeOpportunities >= 10);
+
+  const tasks = await founder.agent
+    .post('/api/uk/ai/analyze')
+    .set('x-csrf-token', founder.csrf)
+    .send({ task: 'founder_tasks' });
+  assert.equal(tasks.status, 200);
+  assert.equal(tasks.body.status, 'AI_BLOCKED_LOCAL_FALLBACK');
+  assert.equal(tasks.body.saved, false);
+
+  const stream = await founder.agent
+    .post('/api/uk/ai/stream')
+    .set('x-csrf-token', founder.csrf)
+    .send({ task: 'founder_profile' });
+  assert.equal(stream.status, 503);
+  assert.equal(stream.body.error, 'AI_PROVIDER_NOT_CONFIGURED');
+});

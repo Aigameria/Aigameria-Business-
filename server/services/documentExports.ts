@@ -257,7 +257,7 @@ export async function buildBusinessPlanDocx(
     );
     for (const paragraph of section.paragraphs) children.push(new Paragraph(paragraph));
     for (const bullet of section.bullets) {
-      children.push(new Paragraph(bullet, { bullet: { level: 0 } }));
+      children.push(new Paragraph({ text: bullet, bullet: { level: 0 } }));
     }
     children.push(
       new Paragraph({

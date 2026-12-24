@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createApp } from './app';
 import {
   createTestContext,
+  parseBinary,
   registerFounder,
   resetDatabase,
   type TestContext,
@@ -118,7 +119,10 @@ test('financial model persists editable assumptions, validates input, resets and
   assert.equal(pdf.body.subarray(0, 5).toString('utf8'), '%PDF-');
   assert.match(String(pdf.headers['content-disposition']), /attachment/);
 
-  const docx = await founder.agent.get('/api/uk/financial-model-export?scenario=base&format=docx');
+  const docx = await founder.agent
+    .get('/api/uk/financial-model-export?scenario=base&format=docx')
+    .buffer(true)
+    .parse(parseBinary);
   assert.equal(docx.status, 200);
   assert.equal(docx.body.subarray(0, 2).toString('utf8'), 'PK');
   assert.ok(docx.body.length > 1000);
@@ -188,7 +192,10 @@ test('business plan edits are versioned, evidence-safe and exportable; missing A
   const pdf = await founder.agent.get('/api/uk/business-plan-export?format=pdf');
   assert.equal(pdf.status, 200);
   assert.equal(pdf.body.subarray(0, 5).toString('utf8'), '%PDF-');
-  const docx = await founder.agent.get('/api/uk/business-plan-export?format=docx');
+  const docx = await founder.agent
+    .get('/api/uk/business-plan-export?format=docx')
+    .buffer(true)
+    .parse(parseBinary);
   assert.equal(docx.status, 200);
   assert.equal(docx.body.subarray(0, 2).toString('utf8'), 'PK');
 });

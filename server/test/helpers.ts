@@ -45,6 +45,20 @@ export async function resetDatabase(db: Database): Promise<void> {
   await db.query('TRUNCATE TABLE rate_limits');
 }
 
+export function parseBinary(
+  res: { on(event: string, listener: (...args: unknown[]) => void): void },
+  callback: (err: Error | null, body: Buffer) => void
+): void {
+  const chunks: Buffer[] = [];
+  res.on('data', (chunk: unknown) => {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
+  });
+  res.on('end', () => callback(null, Buffer.concat(chunks)));
+  res.on('error', (error: unknown) =>
+    callback(error instanceof Error ? error : new Error('Binary response failed'), Buffer.alloc(0))
+  );
+}
+
 export function extractSessionCookie(res: request.Response): string {
   const header = res.headers['set-cookie'];
   const cookie = Array.isArray(header) ? header[0] : header;

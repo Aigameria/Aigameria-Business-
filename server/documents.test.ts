@@ -7,6 +7,7 @@ import { createApp } from './app';
 import { AiProviderService } from './services/aiProvider';
 import {
   createTestContext,
+  parseBinary,
   registerFounder,
   resetDatabase,
   type TestContext,
@@ -108,7 +109,10 @@ test('DOCX extraction, owner-only download and cross-user document isolation are
   assert.equal(metadata.status, 200);
   assert.match(metadata.body.pages[0].text, /Curriculum vitae/);
 
-  const download = await owner.agent.get(`/api/uk/documents/${upload.body.document.id}/download`);
+  const download = await owner.agent
+    .get(`/api/uk/documents/${upload.body.document.id}/download`)
+    .buffer(true)
+    .parse(parseBinary);
   assert.equal(download.status, 200);
   assert.match(String(download.headers['content-disposition']), /attachment/);
   assert.ok(Buffer.isBuffer(download.body) && download.body.length > 0);

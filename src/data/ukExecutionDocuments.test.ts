@@ -73,4 +73,21 @@ test('financial assumptions are editable, clamped and scenarios remain distinct'
   assert.ok(base.years[2].recognizedRevenue < best.years[2].recognizedRevenue);
   assert.deepEqual(validateUkFinancialModel(worst), []);
   assert.deepEqual(validateUkFinancialModel(best), []);
+  const missingAssumption = {
+    ...base,
+    assumptions: {
+      ...(base.assumptions as unknown as Record<string, unknown>),
+      proArpuMonthly: undefined,
+    },
+  } as unknown as typeof base;
+  const missingIssues = validateUkFinancialModel(missingAssumption);
+  assert.ok(missingIssues.some((issue) => issue.includes('proArpuMonthly')));
+  const nanAssumption = {
+    ...base,
+    assumptions: {
+      ...(base.assumptions as unknown as Record<string, unknown>),
+      proArpuMonthly: Number.NaN,
+    },
+  } as unknown as typeof base;
+  assert.ok(validateUkFinancialModel(nanAssumption).some((issue) => issue.includes('proArpuMonthly')));
 });

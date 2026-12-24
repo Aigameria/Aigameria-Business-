@@ -630,6 +630,22 @@ export async function updateUkBackendTask(
   return payload.task;
 }
 
+export async function createUkBackendTask(input: {
+  title: string;
+  description?: string;
+  category?: string;
+  priority?: 'LOW' | 'MEDIUM' | 'HIGH';
+  dueAt?: string | null;
+  workflowId?: string | null;
+  evidenceRequired?: string | null;
+}): Promise<UkBackendTask> {
+  const payload = await ukBackendRequest<{ task: UkBackendTask }>('/api/uk/tasks', {
+    method: 'POST',
+    body: input,
+  });
+  return payload.task;
+}
+
 export async function getUkBackendEmailStatus(): Promise<UkBackendEmailStatus> {
   return ukBackendRequest('/api/uk-email/status');
 }

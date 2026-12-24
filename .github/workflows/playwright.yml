@@ -45,7 +45,17 @@ jobs:
         run: npm run lint
 
       - name: Run backend integration and security tests
-        run: npm run test:server
+        run: |
+          set +e
+          npm run test:server > server-tests.log 2>&1
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "=== Failing backend tests ==="
+            grep -n -A 14 '^not ok' server-tests.log | head -n 260
+            echo "=== Backend test summary ==="
+            tail -n 20 server-tests.log
+          fi
+          exit $status
 
   e2e:
     name: Build, type-check and Playwright

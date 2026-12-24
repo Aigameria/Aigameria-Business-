@@ -318,6 +318,20 @@ export async function buildFinancialModelPdf(
     ]),
     [0.7, 1, 1.2, 1.2, 1.1, 1.2]
   );
+  doc.heading('Cash flow and simplified balance sheet', 14);
+  doc.table(
+    ['Year', 'Operating CF', 'Capex', 'Financing CF', 'Ending cash', 'Total assets', 'Total L&E'],
+    model.years.map((year) => [
+      String(year.year),
+      formatMoney(year.operatingCashFlow),
+      formatMoney(year.capex),
+      formatMoney(year.financingCashFlow),
+      formatMoney(year.endingCash),
+      formatMoney(year.projectedBalanceSheet.totalAssets),
+      formatMoney(year.projectedBalanceSheet.totalLiabilitiesAndEquity),
+    ]),
+    [0.6, 1.1, 0.9, 1.1, 1.1, 1.1, 1.1]
+  );
   doc.heading('Revenue by stream', 14);
   doc.table(
     ['Stream', '2027', '2028', '2029'],
@@ -391,6 +405,16 @@ export async function buildFinancialModelDocx(
             'FORECAST ONLY. No actual revenue, contracted revenue, secured funding or audited accounts are claimed. USD projections and the proposed GBP 250,000 request are kept separate. The request is proposed and not secured.'
           ),
           table,
+          new Paragraph({
+            text: 'Cash flow and simplified balance sheet',
+            heading: HeadingLevel.HEADING_1,
+          }),
+          ...model.years.map(
+            (year) =>
+              new Paragraph(
+                `${year.year}: operating cash flow ${formatMoney(year.operatingCashFlow)}; capex ${formatMoney(year.capex)}; financing cash flow ${formatMoney(year.financingCashFlow)}; ending cash ${formatMoney(year.endingCash)}; total assets ${formatMoney(year.projectedBalanceSheet.totalAssets)}; total liabilities & equity ${formatMoney(year.projectedBalanceSheet.totalLiabilitiesAndEquity)}.`
+              )
+          ),
           new Paragraph({
             text: 'Evidence separation',
             heading: HeadingLevel.HEADING_1,

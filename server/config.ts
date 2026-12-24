@@ -32,6 +32,7 @@ export interface ServerConfig {
     clientSecret: string;
     redirectUri: string;
     pubsubTopic: string | null;
+    webhookToken: string | null;
   } | null;
   outlook: {
     clientId: string;
@@ -158,6 +159,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
             clean(env.GOOGLE_OAUTH_REDIRECT_URI) ||
             `${publicBaseUrl}/api/uk-email/oauth/gmail/callback`,
           pubsubTopic: clean(env.GMAIL_PUBLISHED_PUBSUB_TOPIC_OR_WEBHOOK_URL) || null,
+          webhookToken: clean(env.GMAIL_WEBHOOK_TOKEN) || null,
         }
       : null,
     outlook: outlookConfigured

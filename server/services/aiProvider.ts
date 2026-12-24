@@ -37,7 +37,10 @@ export interface AiCompletionRequest {
 
 type FetchLike = typeof fetch;
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number): Promise<void> =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
 const extractErrorText = async (response: Response): Promise<string> => {
   try {

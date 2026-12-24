@@ -8,12 +8,15 @@ import { requestContext, requestLogger } from './http/context';
 import { errorHandler, HttpError } from './http/errors';
 import { createAuthRouter } from './routes/auth';
 import { createUkRouter } from './routes/uk';
+import { createEmailRouter } from './routes/email';
 import { AiProviderService } from './services/aiProvider';
+import { EmailService } from './services/emailService';
 
 export interface AppDependencies {
   config: ServerConfig;
   db: Database;
   ai?: AiProviderService;
+  emailService?: EmailService;
 }
 
 export function configuredDatabase(db: Database) {
@@ -30,6 +33,7 @@ export function createApp(deps: AppDependencies): Express {
   const { config, db } = deps;
   const app = express();
   const ai = deps.ai ?? new AiProviderService(config);
+  const emailService = deps.emailService ?? new EmailService(db, config);
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.use(requestContext);
@@ -88,6 +92,7 @@ export function createApp(deps: AppDependencies): Express {
 
   app.use('/api/auth', configuredDatabase(db), createAuthRouter(db, config));
   app.use('/api/uk', configuredDatabase(db), createUkRouter(db, config, ai));
+  app.use('/api/uk-email', configuredDatabase(db), createEmailRouter(db, config, emailService));
 
   // Feature routers are mounted by later modules in server/routes/index.ts.
   app.use('/api', (_req, _res, next) => {

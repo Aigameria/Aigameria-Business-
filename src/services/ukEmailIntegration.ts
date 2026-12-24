@@ -69,7 +69,7 @@ export const UK_EMAIL_PROVIDERS: UkEmailProviderDefinition[] = [
     oauthAuthorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
     scopes: [
       'https://www.googleapis.com/auth/gmail.send',
-      'https://www.googleapis.com/auth/gmail.modify',
+      'https://www.googleapis.com/auth/gmail.compose',
       'https://www.googleapis.com/auth/gmail.readonly',
       'https://www.googleapis.com/auth/userinfo.email',
     ],
@@ -92,7 +92,7 @@ export const UK_EMAIL_PROVIDERS: UkEmailProviderDefinition[] = [
     scopes: [
       'offline_access',
       'https://graph.microsoft.com/Mail.Send',
-      'https://graph.microsoft.com/Mail.Read',
+      'https://graph.microsoft.com/Mail.ReadWrite',
       'https://graph.microsoft.com/User.Read',
     ],
     requiredServerEnv: [

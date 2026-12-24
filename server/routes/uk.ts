@@ -6,6 +6,9 @@ import { requireAuth } from '../middleware/auth';
 import { getWorkspace } from '../services/workspaceService';
 import { AiProviderService } from '../services/aiProvider';
 import { createDocumentRouter } from './documents';
+import { createFounderRouter } from './founder';
+import { createPlanningRouter } from './planning';
+import { createWorkflowRouter } from './workflow';
 
 export function createUkRouter(
   db: Database,
@@ -25,6 +28,9 @@ export function createUkRouter(
   );
 
   router.use(createDocumentRouter(db, config, ai));
+  router.use(createFounderRouter(db, config));
+  router.use(createPlanningRouter(db, config, ai));
+  router.use(createWorkflowRouter(db, config));
 
   return router;
 }

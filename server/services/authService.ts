@@ -65,7 +65,7 @@ export async function registerUser(
   input: { email: string; password: string; displayName?: string }
 ): Promise<UserRow> {
   const email = input.email.trim().toLowerCase();
-  const displayName = input.displayName.trim() || email.split('@')[0];
+  const displayName = input.displayName?.trim() || email.split('@')[0];
   const passwordHash = await hashPassword(input.password);
   const id = randomUUID();
   try {

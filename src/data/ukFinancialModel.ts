@@ -73,6 +73,7 @@ export interface UkYearFinancials {
   capex: number;
   financingCashFlow: number;
   endingCash: number;
+  runwayMonthsAtYearEnd: number | null;
   projectedBalanceSheet: {
     cash: number;
     otherNetAssets: number;
@@ -109,6 +110,12 @@ export interface UkThreeYearModel {
     illustrativeFundingIn3y: number;
     unsecuredFundingRequestGbp: number;
     securedFundingVerified: string;
+    note: string;
+  };
+  runway: {
+    minimumProjectedCash3y: number;
+    endingCash2029: number;
+    runwayMonthsAtEnd2029: number | null;
     note: string;
   };
   evidenceStatus: {
@@ -273,6 +280,7 @@ export function buildUkThreeYearModel(
       capex: yearRow.capex,
       financingCashFlow: yearRow.financingCashFlow,
       endingCash: yearRow.endingCash,
+      runwayMonthsAtYearEnd: yearRow.runwayMonthsAtYearEnd,
       projectedBalanceSheet: {
         cash,
         otherNetAssets,
@@ -325,6 +333,13 @@ export function buildUkThreeYearModel(
       note:
         'Funding need is derived from projected pre-financing free cash flow. Illustrative model tranches are uncommitted. The £250,000 ask is proposed and not secured; USD and GBP are not converted.',
     },
+    runway: {
+      minimumProjectedCash3y: out.minCashBalance,
+      endingCash2029: years[2]?.endingCash ?? 0,
+      runwayMonthsAtEnd2029: years[2]?.runwayMonthsAtYearEnd ?? null,
+      note:
+        'Runway is derived from the preserved model’s monthly cash schedule using the model’s uncommitted funding tranches. It is a projection, not a guarantee or an actual bank balance.',
+    },
     evidenceStatus: {
       actualRevenue: 'No actual revenue verified in the approved dossier.',
       contractedRevenue: 'No signed customer contract or contracted revenue verified.',
@@ -362,7 +377,125 @@ export function validateUkFinancialModel(model: UkThreeYearModel): string[] {
   if (model.evidenceStatus.proposedInvestment.includes('secured') && !model.evidenceStatus.proposedInvestment.includes('not secured')) {
     issues.push('Proposed investment must not be presented as secured');
   }
+  const assumptionsRecord = model.assumptions as unknown as Record<string, unknown>;
+  for (const definition of UK_ASSUMPTION_DEFINITIONS) {
+    const value = assumptionsRecord[definition.id];
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      issues.push(`Missing or non-finite assumption: ${definition.id}`);
+      continue;
+    }
+    if (value < definition.min || value > definition.max) {
+      issues.push(`Assumption ${definition.id} is outside its allowed range`);
+    }
+  }
+  for (const year of model.years) {
+    if (
+      !Number.isFinite(year.recognizedRevenue) ||
+      !Number.isFinite(year.ebitda) ||
+      !Number.isFinite(year.endingCash)
+    ) {
+      issues.push(`${year.year}: non-finite financial value`);
+    }
+  }
+  if (model.funding.unsecuredFundingRequestGbp <= 0) {
+    issues.push('Proposed GBP funding request must be explicitly stated');
+  }
   return issues;
+}
+
+export interface UkSensitivityRow {
+  assumptionId: UkEditableAssumptionId;
+  label: string;
+  variation: '-10%' | '+10%';
+  variationPercent: number;
+  year2029RevenueDelta: number;
+  year2029EbitdaDelta: number;
+  year2029EndingCashDelta: number;
+  fundingNeedDelta: number;
+}
+
+const SENSITIVITY_ASSUMPTIONS: UkEditableAssumptionId[] = [
+  'proArpuMonthly',
+  'proConversionRateY1',
+  'mauMonthlyGrowthY1',
+  'b2bArpaMonthlyY1',
+  'b2bNewLogosMonthlyY1',
+  'startingHeadcount',
+  'blendedAnnualCompUsdY1',
+  'marketingBaseMonthlyY1',
+];
+
+/**
+ * Deterministic one-at-a-time sensitivity analysis around the selected model.
+ * Every result is a calculated delta from explicit editable assumptions; no
+ * historical or actual financial result is implied.
+ */
+export function calculateUkFinancialSensitivity(
+  scenario: UkFinancialScenario = 'base',
+  overrides: UkFinancialOverrides = {},
+  variationPercent = 10,
+  generatedAt: string = new Date().toISOString()
+): UkSensitivityRow[] {
+  const baseline = buildUkThreeYearModel(scenario, overrides, generatedAt);
+  const rows: UkSensitivityRow[] = [];
+  for (const assumptionId of SENSITIVITY_ASSUMPTIONS) {
+    const definition = UK_ASSUMPTION_DEFINITIONS.find((item) => item.id === assumptionId);
+    if (!definition) continue;
+    const baseValue = getEffectiveUkAssumption(scenario, assumptionId, overrides);
+    for (const direction of [-1, 1] as const) {
+      const raw = baseValue * (1 + (direction * variationPercent) / 100);
+      const adjusted = Math.min(definition.max, Math.max(definition.min, raw));
+      const nextOverrides: UkFinancialOverrides = {
+        ...overrides,
+        [scenario]: {
+          ...(overrides[scenario] ?? {}),
+          [assumptionId]: adjusted,
+        },
+      };
+      const varied = buildUkThreeYearModel(scenario, nextOverrides, generatedAt);
+      rows.push({
+        assumptionId,
+        label: definition.label,
+        variation: direction < 0 ? '-10%' : '+10%',
+        variationPercent: direction * variationPercent,
+        year2029RevenueDelta:
+          (varied.years[2]?.recognizedRevenue ?? 0) - (baseline.years[2]?.recognizedRevenue ?? 0),
+        year2029EbitdaDelta:
+          (varied.years[2]?.ebitda ?? 0) - (baseline.years[2]?.ebitda ?? 0),
+        year2029EndingCashDelta:
+          (varied.years[2]?.endingCash ?? 0) - (baseline.years[2]?.endingCash ?? 0),
+        fundingNeedDelta:
+          varied.funding.peakCumulativeNegativeFcf3y - baseline.funding.peakCumulativeNegativeFcf3y,
+      });
+    }
+  }
+  return rows;
+}
+
+export interface UkScenarioComparisonRow {
+  scenario: UkFinancialScenario;
+  year2029Revenue: number;
+  year2029Ebitda: number;
+  year2029EndingCash: number;
+  fundingNeed: number;
+  projectedEbitdaBreakevenYear: number | null;
+}
+
+export function compareUkFinancialScenarios(
+  overrides: UkFinancialOverrides = {},
+  generatedAt: string = new Date().toISOString()
+): UkScenarioComparisonRow[] {
+  return (['worst', 'base', 'best'] as UkFinancialScenario[]).map((scenario) => {
+    const model = buildUkThreeYearModel(scenario, overrides, generatedAt);
+    return {
+      scenario,
+      year2029Revenue: model.years[2]?.recognizedRevenue ?? 0,
+      year2029Ebitda: model.years[2]?.ebitda ?? 0,
+      year2029EndingCash: model.years[2]?.endingCash ?? 0,
+      fundingNeed: model.funding.peakCumulativeNegativeFcf3y,
+      projectedEbitdaBreakevenYear: model.breakEven.projectedEbitdaBreakevenYear,
+    };
+  });
 }
 
 export function loadUkFinancialOverrides(): UkFinancialOverrides {
@@ -436,6 +569,22 @@ export function buildUkFinancialModelHtml(
         `<tr><td>${escapeHtml(stream.label)}</td><td>${money(stream.year2027)}</td><td>${money(stream.year2028)}</td><td>${money(stream.year2029)}</td></tr>`
     )
     .join('');
+  const scenarioRows = compareUkFinancialScenarios(overrides, generatedAt)
+    .map(
+      (row) =>
+        `<tr><td>${escapeHtml(row.scenario)}</td><td>${money(row.year2029Revenue)}</td><td>${money(row.year2029Ebitda)}</td><td>${money(row.year2029EndingCash)}</td><td>${money(row.fundingNeed)}</td><td>${row.projectedEbitdaBreakevenYear ?? 'Not in horizon'}</td></tr>`
+    )
+    .join('');
+  const sensitivityRows = calculateUkFinancialSensitivity(scenario, overrides, 10, generatedAt)
+    .map(
+      (row) =>
+        `<tr><td>${escapeHtml(row.label)}</td><td>${row.variation}</td><td>${money(row.year2029RevenueDelta)}</td><td>${money(row.year2029EbitdaDelta)}</td><td>${money(row.year2029EndingCashDelta)}</td><td>${money(row.fundingNeedDelta)}</td></tr>`
+    )
+    .join('');
+  const assumptionRows = UK_ASSUMPTION_DEFINITIONS.map((definition) => {
+    const value = (model.assumptions as unknown as Record<string, unknown>)[definition.id];
+    return `<tr><td>${escapeHtml(definition.label)}</td><td>${escapeHtml(definition.unit)}</td><td>${escapeHtml(String(value ?? ''))}</td><td>${escapeHtml(definition.modelSource)}</td><td>${escapeHtml(definition.description)}</td></tr>`;
+  }).join('');
   return `<!doctype html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AIGAMERIA UK Three-Year Financial Model 2027–2029</title>
@@ -452,6 +601,9 @@ export function buildUkFinancialModelHtml(
 <section class="panel"><h2>Evidence separation</h2><ul>${Object.entries(model.evidenceStatus).map(([key, value]) => `<li><strong>${escapeHtml(key)}:</strong> ${escapeHtml(value)}</li>`).join('')}</ul></section>
 <section class="panel"><h2>Revenue by business stream</h2><div class="scroll"><table><thead><tr><th>Stream</th><th>2027</th><th>2028</th><th>2029</th></tr></thead><tbody>${streams}</tbody></table></div></section>
 <section class="panel"><h2>Profit and loss, cash flow and simplified balance sheet</h2><div class="scroll"><table><thead><tr><th>Year</th><th>Ending MAU</th><th>Recognized revenue</th><th>Total COGS</th><th>Gross profit</th><th>Personnel (est. allocation)</th><th>Operating expenses</th><th>EBITDA</th><th>Ending cash</th><th>Total assets</th><th>Total liabilities &amp; equity</th></tr></thead><tbody>${rows}</tbody></table></div><p class="fine">${escapeHtml(model.years[0]?.projectedBalanceSheet.methodology ?? '')}</p></section>
-<section class="panel"><h2>Break-even and funding requirements</h2><p>${escapeHtml(model.breakEven.note)}</p><p>Peak cumulative negative pre-financing free cash flow in 2027–2029: <strong>${money(model.funding.peakCumulativeNegativeFcf3y)}</strong>. Illustrative funding schedule in the first 36 months: <strong>${money(model.funding.illustrativeFundingIn3y)}</strong> (uncommitted). Proposed GBP request: <strong>GBP 250,000</strong> (not secured).</p><p>${escapeHtml(model.funding.securedFundingVerified)}</p></section>
+<section class="panel"><h2>Break-even, runway and funding requirements</h2><p>${escapeHtml(model.breakEven.note)}</p><p>Peak cumulative negative pre-financing free cash flow in 2027–2029: <strong>${money(model.funding.peakCumulativeNegativeFcf3y)}</strong>. Illustrative funding schedule in the first 36 months: <strong>${money(model.funding.illustrativeFundingIn3y)}</strong> (uncommitted). Proposed GBP request: <strong>GBP 250,000</strong> (not secured).</p><p>Minimum projected cash in the 3-year window: <strong>${money(model.runway.minimumProjectedCash3y)}</strong>. Ending 2029 cash: <strong>${money(model.runway.endingCash2029)}</strong>. Runway at end-2029: <strong>${model.runway.runwayMonthsAtEnd2029 === null ? 'Cash-flow positive' : `${model.runway.runwayMonthsAtEnd2029.toFixed(1)} months`}</strong>. ${escapeHtml(model.runway.note)}</p><p>${escapeHtml(model.funding.securedFundingVerified)}</p></section>
+<section class="panel"><h2>Scenario comparison</h2><div class="scroll"><table><thead><tr><th>Scenario</th><th>2029 recognized revenue</th><th>2029 EBITDA</th><th>2029 ending cash</th><th>3-year funding need</th><th>Projected EBITDA breakeven</th></tr></thead><tbody>${scenarioRows}</tbody></table></div><p class="fine">Every scenario is a forecast calculated from explicit editable assumptions; none is actual or contracted financial performance.</p></section>
+<section class="panel"><h2>Sensitivity analysis (±10%, one assumption at a time)</h2><div class="scroll"><table><thead><tr><th>Assumption</th><th>Variation</th><th>2029 revenue delta</th><th>2029 EBITDA delta</th><th>2029 ending cash delta</th><th>Funding need delta</th></tr></thead><tbody>${sensitivityRows}</tbody></table></div><p class="fine">Sensitivity rows are deterministic recalculations about the selected scenario. They are not predictions, guarantees or advice.</p></section>
+<section class="panel"><h2>Explicit editable assumptions</h2><div class="scroll"><table><thead><tr><th>Assumption</th><th>Unit</th><th>Value used</th><th>Model source</th><th>Description</th></tr></thead><tbody>${assumptionRows}</tbody></table></div><p class="fine">All figures are derived from the preserved financial model. USD forecast values and the proposed GBP 250,000 request remain separate; no exchange-rate conversion is assumed.</p></section>
 </div></body></html>`;
 }

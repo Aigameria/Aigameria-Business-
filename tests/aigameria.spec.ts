@@ -738,6 +738,7 @@ test('UK founder execution dashboard tracks fact pack, documents, plan, financia
   expect(planHtml).toContain('Universal Game Translator');
   expect(planHtml).toContain('Missing evidence');
 
+  await page.locator('.uk-execution-dashboard summary').filter({ hasText: 'Edit assumptions' }).click();
   await page.getByLabel('Assumption Consumer Pro ARPU').fill('15');
   await page.getByLabel('Financial scenario').selectOption('worst');
   const modelDownloadPromise = page.waitForEvent('download');

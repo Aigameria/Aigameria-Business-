@@ -22,7 +22,7 @@ test('email integration reports blocked accurately with Gmail and Outlook config
   assert.ok(status.missingConfiguration.some((item) => item.includes('MICROSOFT_OAUTH_CLIENT_SECRET')));
   assert.ok(UK_EMAIL_REQUIRED_ENDPOINTS.includes('POST /api/uk-email/send'));
   assert.ok(UK_EMAIL_PROVIDERS[0].scopes.some((scope) => scope.includes('gmail.send')));
-  assert.ok(UK_EMAIL_PROVIDERS[1].scopes.includes('Mail.Send'));
+  assert.ok(UK_EMAIL_PROVIDERS[1].scopes.some((scope) => scope.includes('Mail.Send')));
   const configured = readUkEmailIntegrationStatus({ VITE_UK_EMAIL_API_BASE: 'https://api.example.test' });
   assert.equal(configured.status, 'CONFIGURED_NOT_VERIFIED');
   assert.equal(configured.baseUrl, 'https://api.example.test');

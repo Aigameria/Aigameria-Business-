@@ -381,14 +381,20 @@ export function compareEndorsingBodies(
   });
   const recommended = sorted[0];
   const recommendationRow = UK_ENDORSING_BODY_COMPARISONS.find((row) => row.id === recommended.id)!;
+  const recommendationDetail =
+    recommendationRow.id === 'innovator-international'
+      ? 'Innovator International has the clearest published fee structure and ~4-week average timeline, with no published IP-registration/TRL threshold like UKES and lower upfront capital-evidence burden than Envestors; AIGAMERIA still lacks founder CV, funding evidence, prototype and market validation, so this is a next-target recommendation, not an eligibility claim.'
+      : recommendationRow.organizationName +
+        ' scored highest under the current weights; verify all missing evidence before paying any non-refundable fee. This is a next-target recommendation, not an eligibility claim.';
   return {
     weights: normalizedWeights,
     rows: sorted,
     recommendedBodyId: recommended.id,
     recommendationRationale:
-      `Highest weighted score (${recommended.percentage}%) under the current weights. ${recommendationRow.id === 'innovator-international'
-        ? 'Innovator International has the clearest published fee structure and ~4-week average timeline, with no published IP-registration/TRL threshold like UKES and lower upfront capital-evidence burden than Envestors; AIGAMERIA still lacks founder CV, funding evidence, prototype and market validation, so this is a next-target recommendation, not an eligibility claim.'
-        : `${recommendationRow.organizationName} scored highest under the current weights; verify all missing evidence before paying any non-refundable fee. This is a next-target recommendation, not an eligibility claim.}`,
+      'Highest weighted score (' +
+      recommended.percentage +
+      '%) under the current weights. ' +
+      recommendationDetail,
     disclaimer: 'Weighted scores are management decision support based only on verified official data and AIGAMERIA evidence gaps. They are not endorsement, legal advice or a guarantee of success. All weights and scores are editable/reviewable.',
   };
 }

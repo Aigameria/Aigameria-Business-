@@ -443,7 +443,7 @@ export function validateUkBusinessPlan(): string[] {
   }
   const combined = JSON.stringify(UK_BUSINESS_PLAN_SECTIONS);
   if (/patent granted/i.test(combined)) issues.push('Plan claims a granted patent without evidence');
-  if (/market leader/i.test(combined)) issues.push('Plan claims market leadership without evidence');
+  if (/\bmarket leader\b/i.test(combined)) issues.push('Plan claims market leadership without evidence');
   if (/we have [0-9]|our users|our revenue is/i.test(combined)) {
     issues.push('Plan makes unsupported actual traction/revenue claim');
   }

@@ -8,10 +8,12 @@ import { requestContext, requestLogger } from './http/context';
 import { errorHandler, HttpError } from './http/errors';
 import { createAuthRouter } from './routes/auth';
 import { createUkRouter } from './routes/uk';
+import { AiProviderService } from './services/aiProvider';
 
 export interface AppDependencies {
   config: ServerConfig;
   db: Database;
+  ai?: AiProviderService;
 }
 
 export function configuredDatabase(db: Database) {
@@ -27,6 +29,7 @@ export function configuredDatabase(db: Database) {
 export function createApp(deps: AppDependencies): Express {
   const { config, db } = deps;
   const app = express();
+  const ai = deps.ai ?? new AiProviderService(config);
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.use(requestContext);
@@ -84,7 +87,7 @@ export function createApp(deps: AppDependencies): Express {
   });
 
   app.use('/api/auth', configuredDatabase(db), createAuthRouter(db, config));
-  app.use('/api/uk', configuredDatabase(db), createUkRouter(db, config));
+  app.use('/api/uk', configuredDatabase(db), createUkRouter(db, config, ai));
 
   // Feature routers are mounted by later modules in server/routes/index.ts.
   app.use('/api', (_req, _res, next) => {

@@ -5,10 +5,21 @@ import {
   randomBytes,
   scrypt as nodeScrypt,
   timingSafeEqual,
+  type ScryptOptions,
 } from 'node:crypto';
-import { promisify } from 'node:util';
 
-const scrypt = promisify(nodeScrypt);
+const scryptAsync = (
+  password: string,
+  salt: Buffer,
+  keyLength: number,
+  options: ScryptOptions
+): Promise<Buffer> =>
+  new Promise((resolve, reject) => {
+    nodeScrypt(password, salt, keyLength, options, (error, derivedKey) => {
+      if (error) reject(error);
+      else resolve(derivedKey);
+    });
+  });
 
 export interface EncryptedPayload {
   ciphertext: Buffer;
@@ -35,11 +46,11 @@ export function hashToken(token: string): string {
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
-  const derived = (await scrypt(password, salt, KEY_LENGTH, {
+  const derived = await scryptAsync(password, salt, KEY_LENGTH, {
     N: SCRYPT_N,
     r: SCRYPT_R,
     p: SCRYPT_P,
-  })) as Buffer;
+  });
   return `scrypt$${SCRYPT_N}$${SCRYPT_R}$${SCRYPT_P}$${salt.toString('base64')}$${derived.toString('base64')}`;
 }
 
@@ -53,11 +64,11 @@ export async function verifyPassword(password: string, stored: string): Promise<
   if (!Number.isFinite(N) || !Number.isFinite(r) || !Number.isFinite(p)) return false;
   const expected = Buffer.from(expectedRaw, 'base64');
   try {
-    const actual = (await scrypt(password, Buffer.from(saltRaw, 'base64'), expected.length, {
+    const actual = await scryptAsync(password, Buffer.from(saltRaw, 'base64'), expected.length, {
       N,
       r,
       p,
-    })) as Buffer;
+    });
     return actual.length === expected.length && timingSafeEqual(actual, expected);
   } catch {
     return false;

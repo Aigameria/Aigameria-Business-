@@ -62,7 +62,7 @@ export async function seedUserWorkspace(db: Queryable, userId: string): Promise<
 
 export async function registerUser(
   db: import('../db/database').Database,
-  input: { email: string; password: string; displayName: string }
+  input: { email: string; password: string; displayName?: string }
 ): Promise<UserRow> {
   const email = input.email.trim().toLowerCase();
   const displayName = input.displayName.trim() || email.split('@')[0];

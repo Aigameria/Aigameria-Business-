@@ -16,7 +16,7 @@ export async function consumeRateLimit(
 ): Promise<RateLimitResult> {
   const result = await db.query<{ count: number; retry_after: number }>(
     `INSERT INTO rate_limits (key, window_start, count)
-     VALUES ($1, to_timestamp(floor(extract(epoch from now()) / $3) * $3), 1)
+     VALUES ($1, to_timestamp(floor(extract(epoch from now()) / $2) * $2), 1)
      ON CONFLICT (key) DO UPDATE SET
        window_start = EXCLUDED.window_start,
        count = CASE
@@ -24,8 +24,8 @@ export async function consumeRateLimit(
          ELSE 1
        END
      RETURNING count,
-       GREATEST(1, ceil(extract(epoch from (window_start + ($3::double precision * interval '1 second') - now()))))::int AS retry_after`,
-    [key, windowSeconds, windowSeconds]
+       GREATEST(1, ceil(extract(epoch from (window_start + ($2::double precision * interval '1 second') - now()))))::int AS retry_after`,
+    [key, windowSeconds]
   );
   const row = result.rows[0];
   const count = Number(row?.count ?? 1);

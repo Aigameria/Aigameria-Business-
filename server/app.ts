@@ -41,7 +41,21 @@ export function createApp(deps: AppDependencies): Express {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'same-site' },
-      contentSecurityPolicy: config.serveStatic ? undefined : false,
+      contentSecurityPolicy: config.serveStatic
+        ? {
+            directives: {
+              defaultSrc: ["'self'", 'blob:'],
+              scriptSrc: ["'self'"],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https:'],
+              imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+              fontSrc: ["'self'", 'https:', 'data:'],
+              connectSrc: ["'self'", 'https:'],
+              objectSrc: ["'none'"],
+              baseUri: ["'self'"],
+              frameAncestors: ["'self'"],
+            },
+          }
+        : false,
     })
   );
 

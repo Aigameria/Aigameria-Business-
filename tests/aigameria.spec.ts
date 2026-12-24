@@ -399,7 +399,9 @@ test('operations board tracks completion and executive desk answers from local e
   await expect(page.locator('.operation-row')).toHaveCount(8);
   await expect(page.locator('.operation-approval').first()).toContainText('Approval required');
 
-  await page.locator('.operation-row input[type="checkbox"]').first().check({ force: true });
+  const firstInitiativeCheckbox = page.locator('.operation-row input[type="checkbox"]').first();
+  await firstInitiativeCheckbox.evaluate((element) => (element as HTMLInputElement).click());
+  await expect(firstInitiativeCheckbox).toBeChecked();
   await expect(page.locator('.operation-state.is-done')).toHaveCount(1);
   await expect
     .poll(async () =>
@@ -772,6 +774,76 @@ test('UK founder execution dashboard tracks fact pack, documents, plan, financia
   await page.getByRole('button', { name: 'Advance workflow' }).click();
   await expect(page.locator('.uk-execution-dashboard .os-error')).toContainText('Cannot advance');
   await expect(page.locator('[data-uk-workflow-status]')).toHaveAttribute('data-uk-workflow-status', 'FACT_COLLECTION');
+  await expectNoHorizontalOverflow(page);
+});
+
+test('live server workspace authenticates, persists founder facts and gates email and workflow without auto-sending', async ({
+  page,
+}) => {
+  test.skip(process.env.E2E_SERVER_MODE !== 'server', 'requires the PostgreSQL-backed server workspace');
+  test.setTimeout(180_000);
+  const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const email = `e2e-${unique}@example.com`;
+  await page.goto('/');
+  await page.locator('.mode-button').filter({ hasText: 'Research' }).click();
+  await expect(page.locator('.research-shell')).toBeVisible();
+  await page.getByRole('button', { name: 'UK Opportunity Track' }).click();
+  await expect(page.locator('.uk-track-shell')).toBeVisible();
+
+  const cloudPanel = page.locator('.uk-cloud-panel');
+  await expect(cloudPanel).toHaveAttribute('data-uk-backend-status', 'AUTH_REQUIRED');
+  await cloudPanel.getByRole('button', { name: 'Need an account? Register' }).click();
+  await cloudPanel.getByLabel('Server account email').fill(email);
+  await cloudPanel.getByLabel('Server account display name').fill('E2E Founder');
+  await cloudPanel.getByLabel('Server account password').fill('Correct-Horse-Battery-9');
+  await cloudPanel.getByRole('button', { name: 'Create workspace' }).click();
+  await expect(cloudPanel).toHaveAttribute('data-uk-backend-status', 'READY', { timeout: 30_000 });
+  await expect(cloudPanel).toContainText(email);
+  await expect(cloudPanel.locator('[data-uk-backend-overview]')).toContainText('0/22');
+  await expect(cloudPanel).toContainText('15 drafts · 0 provider-accepted · 0 replies');
+
+  const identityFact = page.locator('[data-founder-fact="founder-identity-nationality"]');
+  await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'UNKNOWN');
+  await identityFact.getByLabel('Founder identity and nationality value').fill('Synthetic E2E founder identity value');
+  await identityFact.getByLabel('Founder identity and nationality source').fill('E2E founder confirmation');
+  await identityFact.getByRole('button', { name: 'Save as user-provided' }).click();
+  await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'USER_PROVIDED');
+  await identityFact.getByLabel('Upload document for Founder identity and nationality').setInputFiles({
+    name: 'e2e-identity.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Synthetic E2E server document content. Passport identity evidence.'),
+  });
+  await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'DOCUMENT_UPLOADED', { timeout: 20_000 });
+  await expect(page.locator('[data-uk-cloud-documents]')).toContainText('e2e-identity.txt');
+  await expect(page.locator('[data-uk-suggestion]').first()).toContainText('AI_SUGGESTION');
+  await identityFact.getByRole('button', { name: 'Verify with document' }).click();
+  await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'VERIFIED');
+  await identityFact.getByRole('button', { name: 'Approve' }).click();
+  await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'APPROVED');
+
+  await page.getByLabel('Execution endorsing body').selectOption('ukes');
+  await page.getByRole('button', { name: 'Initialize execution workflow' }).click();
+  await expect(page.locator('[data-uk-cloud-workflow-status]')).toHaveAttribute('data-uk-cloud-workflow-status', 'FACT_COLLECTION');
+  await expect(page.locator('[data-uk-cloud-workflow-status]')).toContainText('founder facts still UNKNOWN');
+  await page.getByRole('button', { name: 'Advance workflow' }).click();
+  await expect(cloudPanel.locator('.os-error')).toContainText('Cannot advance workflow');
+  await expect(page.locator('[data-uk-cloud-workflow-status]')).toHaveAttribute('data-uk-cloud-workflow-status', 'FACT_COLLECTION');
+
+  const ukesDraft = page.locator('[data-uk-email-draft-row="ukes"]');
+  await expect(ukesDraft).toHaveAttribute('data-uk-draft-status', 'DRAFT');
+  await ukesDraft.locator('summary').click();
+  await ukesDraft.locator('input[type="checkbox"]').check();
+  await ukesDraft.getByRole('button', { name: 'Record explicit founder approval' }).click();
+  await expect(ukesDraft).toHaveAttribute('data-uk-draft-status', 'APPROVED');
+  await expect(ukesDraft.getByRole('button', { name: 'Send approved email' })).toBeDisabled();
+  await expect(page.locator('[data-uk-cloud-email]')).toContainText('Provider status: BLOCKED');
+
+  await page.reload();
+  await page.locator('.mode-button').filter({ hasText: 'Research' }).click();
+  await page.getByRole('button', { name: 'UK Opportunity Track' }).click();
+  await expect(page.locator('.uk-cloud-panel')).toHaveAttribute('data-uk-backend-status', 'READY', { timeout: 30_000 });
+  const persistedFact = page.locator('[data-founder-fact="founder-identity-nationality"]');
+  await expect(persistedFact).toHaveAttribute('data-founder-fact-status', 'APPROVED');
   await expectNoHorizontalOverflow(page);
 });
 

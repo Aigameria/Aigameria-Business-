@@ -51,9 +51,9 @@ jobs:
           status=$?
           if [ "$status" -ne 0 ]; then
             echo "=== Failing backend tests ==="
-            grep -n -A 14 '^not ok' server-tests.log | head -n 260
+            grep -n -E '^not ok|error:|expected:|actual:|test\.ts:[0-9]+' server-tests.log | head -n 120
             echo "=== Backend test summary ==="
-            tail -n 20 server-tests.log
+            tail -n 12 server-tests.log
           fi
           exit $status
 

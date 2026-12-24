@@ -247,7 +247,7 @@ export function createAiRouter(
   );
 
   router.post(
-    '/analyze',
+    '/ai/analyze',
     auth,
     csrf,
     asyncHandler(async (req, res) => {
@@ -456,7 +456,7 @@ export function createAiRouter(
   );
 
   router.post(
-    '/stream',
+    '/ai/stream',
     auth,
     csrf,
     asyncHandler(async (req, res) => {

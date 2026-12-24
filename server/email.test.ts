@@ -181,6 +181,15 @@ test('Gmail OAuth stores encrypted tokens server-side, prepares 15 drafts, enfor
     .send({ approvalText: 'Approval without explicit true flag should fail.' });
   assert.equal(approveWithoutFlag.status, 403);
 
+  const sendBeforeApproval = await founder.agent
+    .post(`/api/uk-email/drafts/${ukesDraft.id}/send`)
+    .set('x-csrf-token', founder.csrf)
+    .send({ approvedByFounder: true });
+  assert.equal(sendBeforeApproval.status, 409);
+  assert.equal(sendBeforeApproval.body.error, 'DRAFT_NOT_APPROVED');
+  assert.equal(sendCalls, 0);
+  assert.equal(draftCreateCalls, 0);
+
   const approved = await founder.agent
     .post(`/api/uk-email/drafts/${ukesDraft.id}/approve`)
     .set('x-csrf-token', founder.csrf)

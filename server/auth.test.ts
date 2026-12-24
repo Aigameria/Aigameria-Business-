@@ -103,6 +103,9 @@ test('duplicate registration is rejected and login enforces correct credentials'
 });
 
 test('protected actions require authentication and CSRF protection; logout revokes the server-side session', async () => {
+  const unauthWorkspace = await request(ctx.app).get('/api/uk/workspace');
+  assert.equal(unauthWorkspace.status, 401);
+  assert.equal(unauthWorkspace.body.error, 'UNAUTHENTICATED');
   const unauth = await request(ctx.app).post('/api/auth/logout').send({});
   assert.equal(unauth.status, 401);
 

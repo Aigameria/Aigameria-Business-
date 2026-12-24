@@ -428,7 +428,7 @@ export function validateFounderFactPack(pack: FounderFactPack): string[] {
     ) {
       issues.push(`${fact.id}: ${fact.status} requires a supporting document`);
     }
-    if (fact.status === 'VERIFIED' && fact.status !== 'APPROVED' && fact.approvalStatus === 'APPROVED') {
+    if (fact.status === 'VERIFIED' && fact.approvalStatus === 'APPROVED') {
       issues.push(`${fact.id}: APPROVED approvalStatus requires APPROVED status`);
     }
     if (fact.status === 'APPROVED') {

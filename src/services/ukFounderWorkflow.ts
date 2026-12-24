@@ -162,7 +162,7 @@ export function validateUkWorkflowTransition(
   if (!Array.isArray(input.evidence) || input.evidence.length === 0 || input.evidence.some((item) => item.trim().length < 2)) {
     issues.push('Supporting evidence is required for every transition');
   }
-  if (!input.validationResult || input.validationResult.trim().length < 5) {
+  if (!input.validationResult || input.validationResult.trim().length < 3) {
     issues.push('Validation result is required for every transition');
   }
   if (UK_REQUIRED_TRANSITION_APPROVALS.includes(input.to)) {

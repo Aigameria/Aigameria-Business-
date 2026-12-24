@@ -53,7 +53,7 @@ test('application packs use separate endorsing-body checklists and do not invent
   );
   assert.ok(ukes.checklist.some((item) => item.id === 'ukes-14'));
   assert.ok(ii.checklist.some((item) => item.id === 'ii-14'));
-  assert.equal(envestors.checklist.filter((item) => item.id.startsWith('envestors-1')).length, 6);
+  assert.equal(envestors.checklist.filter((item) => Number(item.id.split('-')[1]) >= 14).length, 6);
   assert.equal(ukes.status, 'DRAFT — NOT SUBMITTED');
   assert.equal(ukes.founderFactReadinessPct, 0);
   assert.ok(ukes.missingInformationReport.length > 0);

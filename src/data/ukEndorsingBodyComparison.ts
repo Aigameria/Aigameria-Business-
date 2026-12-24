@@ -395,7 +395,7 @@ export function compareEndorsingBodies(
       recommended.percentage +
       '%) under the current weights. ' +
       recommendationDetail,
-    disclaimer: 'Weighted scores are management decision support based only on verified official data and AIGAMERIA evidence gaps. They are not endorsement, legal advice or a guarantee of success. All weights and scores are editable/reviewable.',
+    disclaimer: 'Weighted scores are management decision support based only on verified official data and AIGAMERIA evidence gaps. They are not endorsement, legal advice, an eligibility claim or a guarantee of success. All weights and scores are editable/reviewable.',
   };
 }
 

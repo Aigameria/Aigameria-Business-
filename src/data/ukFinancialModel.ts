@@ -80,6 +80,8 @@ export interface UkYearFinancials {
     liabilities: number;
     contributedCapital: number;
     retainedEarnings: number;
+    balancingDifference: number;
+    totalEquity: number;
     totalLiabilitiesAndEquity: number;
     methodology: string;
   };
@@ -237,10 +239,14 @@ export function buildUkThreeYearModel(
         return total + row.headcount * monthlyComp;
       }, 0);
     const cash = yearRow.endingCash;
-    const equity = cumulativeFinancing + cumulativeNetIncome;
-    const liabilities = equity > cash ? equity - cash : 0;
-    const otherNetAssets = cash > equity ? cash - equity : 0;
+    const contributedCapital = cumulativeFinancing;
+    const retainedEarnings = cumulativeNetIncome;
+    const liabilities = 0;
+    const otherNetAssets = 0;
     const totalAssets = cash + otherNetAssets;
+    const balancingDifference = cash - (contributedCapital + retainedEarnings);
+    const totalEquity = contributedCapital + retainedEarnings + balancingDifference;
+    const totalLiabilitiesAndEquity = liabilities + totalEquity;
     return {
       year: yearRow.year,
       endingMau: yearRow.endingMau,
@@ -272,11 +278,13 @@ export function buildUkThreeYearModel(
         otherNetAssets,
         totalAssets,
         liabilities,
-        contributedCapital: cumulativeFinancing,
-        retainedEarnings: cumulativeNetIncome,
-        totalLiabilitiesAndEquity: liabilities + equity,
+        contributedCapital,
+        retainedEarnings,
+        balancingDifference,
+        totalEquity,
+        totalLiabilitiesAndEquity,
         methodology:
-          'Simplified derived projection from the financial model. Assets = cash + balancing other net assets; equity = cumulative financing cash flow + cumulative net income; balancing liabilities/other assets reconcile the difference from working capital, capex and tax timing. Not statutory accounts and not audited.',
+          'Simplified derived projection from the financial model. Assets = cash + identified other net assets; liabilities = 0 (no debt assumption in the model); equity = cumulative financing + cumulative net income + a derived balancing difference for working capital, capex and tax timing. Not statutory accounts and not audited.',
       },
     };
   });

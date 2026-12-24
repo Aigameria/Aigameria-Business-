@@ -327,12 +327,18 @@ export async function createWorkflow(
       workflowId: String(existing.rows[0].id),
     });
   }
-  const record = createUkWorkflowRecord(
+  const baseRecord = createUkWorkflowRecord(
     opportunity.id,
     opportunity.programName,
     new Date().toISOString(),
     actor
   );
+  // Workflow IDs must be unique across accounts; the pure frontend helper uses
+  // a deterministic per-opportunity ID for local browser storage only.
+  const record: UkFounderWorkflowRecord = {
+    ...baseRecord,
+    id: `UK-WF-${opportunity.id}-${randomUUID()}`,
+  };
   const event = record.auditTrail[0];
   await db.withTransaction(async (client) => {
     await client.query(

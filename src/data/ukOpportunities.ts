@@ -92,6 +92,13 @@ export interface UkOutreachDraft {
   sentAt: null;
   deliveryConfirmed: false;
   replyReceived: false;
+  recipientVerified: boolean;
+  recipientVerificationNote: string;
+  attachments: string[];
+  followUpAfterDays: number;
+  followUpSchedule: string;
+  replyClassificationRules: string[];
+  contactHistory: string[];
   personalizationBasis: string[];
   safetyNote: string;
 }
@@ -1616,6 +1623,30 @@ Founder, AIGAMERIA`;
     sentAt: null,
     deliveryConfirmed: false,
     replyReceived: false,
+    recipientVerified: opportunity.officialContactEmail !== null,
+    recipientVerificationNote:
+      opportunity.officialContactEmail !== null
+        ? 'Email published on an official organisation source captured during verification.'
+        : 'Official email not published/obfuscated on captured source; use the official contact form/portal and verify the recipient before sending.',
+    attachments: [
+      'AIGAMERIA_Offline_Submission_Dossier_<date>.html (Milestone 3 package)',
+      'AIGAMERIA_Executive_Summary_Submission_<date>.pdf (Milestone 3 package)',
+      'AIGAMERIA_Economic_Impact_Evidence_Register_<date>.pdf (Milestone 3 package)',
+      'AIGAMERIA_Evidence_and_References_Index_<date>.pdf (Milestone 3 package)',
+    ],
+    followUpAfterDays: 7,
+    followUpSchedule: 'Schedule 7 calendar days after confirmed delivery; do not schedule before sending.',
+    replyClassificationRules: [
+      'positive_interest',
+      'request_for_documents',
+      'eligibility_question',
+      'fee_or_deadline_response',
+      'not_eligible_or_decline',
+      'auto_reply_or_out_of_office',
+      'unsubscribe',
+      'requires_human_review',
+    ],
+    contactHistory: [],
     personalizationBasis: [
       `Organization: ${opportunity.organizationName}`,
       `Programme: ${opportunity.programName}`,
@@ -1641,6 +1672,11 @@ export function validateUkOutreachDraft(draft: UkOutreachDraft): string[] {
   if (draft.sentAt !== null || draft.deliveryConfirmed !== false) {
     issues.push(`${draft.opportunityId}: draft must not claim it was sent or delivered`);
   }
+  if (draft.attachments.length === 0) issues.push(`${draft.opportunityId}: relevant attachments should be referenced`);
+  if (draft.followUpAfterDays <= 0 || !draft.followUpSchedule) {
+    issues.push(`${draft.opportunityId}: follow-up scheduling is missing`);
+  }
+  if (draft.replyClassificationRules.length === 0) issues.push(`${draft.opportunityId}: reply classification rules missing`);
   if (!draft.safetyNote.includes('Not sent')) issues.push(`${draft.opportunityId}: safety note must say not sent`);
   return issues;
 }

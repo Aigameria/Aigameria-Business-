@@ -8684,3 +8684,169 @@ svg {
     padding: 14px;
   }
 }
+
+
+
+.uk-execution-dashboard {
+  padding: 18px;
+}
+
+.uk-subsection {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(6, 13, 27, 0.34);
+}
+
+.uk-subsection h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.uk-fact-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.uk-fact-row {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(5, 10, 20, 0.38);
+  overflow-wrap: anywhere;
+}
+
+.uk-fact-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.uk-fact-head strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.uk-fact-head p {
+  margin: 4px 0 0;
+  max-width: 760px;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.uk-fact-head .evidence-badge {
+  margin-left: 0;
+  height: fit-content;
+}
+
+.uk-fact-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.uk-fact-inputs label,
+.uk-assumption-grid label {
+  display: grid;
+  gap: 4px;
+}
+
+.uk-fact-inputs label > span,
+.uk-assumption-grid label > span {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--orange-soft);
+}
+
+.uk-fact-inputs input,
+.uk-fact-inputs textarea,
+.uk-assumption-grid input {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(5, 10, 20, 0.72);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.72rem;
+  resize: vertical;
+}
+
+.uk-fact-actions,
+.uk-pack-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.uk-fact-actions .button,
+.uk-pack-actions .button {
+  min-height: 36px;
+  padding: 8px 11px;
+  font-size: 0.68rem;
+}
+
+.uk-upload-button {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.uk-upload-button input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.uk-assumption-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.uk-assumption-grid small {
+  font-size: 0.66rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.uk-plan-details {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(5, 10, 20, 0.34);
+}
+
+.uk-plan-details summary {
+  cursor: pointer;
+  font-size: 0.74rem;
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .uk-fact-inputs,
+  .uk-assumption-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .uk-execution-dashboard,
+  .uk-subsection {
+    padding: 12px;
+  }
+}

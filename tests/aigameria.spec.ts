@@ -698,6 +698,82 @@ test('UK opportunity track verifies pathways, endorsers, eligibility, drafts and
   await expectNoHorizontalOverflow(page);
 });
 
+test('UK founder execution dashboard tracks fact pack, documents, plan, financial model, comparison, packs, email status and workflow', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.goto('/');
+  await page.locator('.mode-button').filter({ hasText: 'Research' }).click();
+  await expect(page.locator('.research-shell')).toBeVisible();
+  await page.getByRole('button', { name: 'UK Opportunity Track' }).click();
+  await expect(page.locator('.uk-track-shell')).toBeVisible();
+  const dashboard = page.locator('.uk-execution-dashboard');
+  await expect(dashboard).toBeVisible();
+  await expect(page.locator('[data-founder-fact]')).toHaveCount(22);
+  const identityFact = page.locator('[data-founder-fact="founder-identity-nationality"]');
+  await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'UNKNOWN');
+  await identityFact.getByLabel('Founder identity and nationality value').fill('Founder identity supplied for test workflow only');
+  await identityFact.getByLabel('Founder identity and nationality source').fill('Founder confirmation');
+  await identityFact.getByRole('button', { name: 'Save as user-provided' }).click();
+  await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'USER_PROVIDED');
+  await identityFact.getByLabel('Upload document for Founder identity and nationality').setInputFiles({
+    name: 'identity-proof.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Test document metadata only'),
+  });
+  await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'DOCUMENT_UPLOADED');
+  await identityFact.getByRole('button', { name: 'Verify with document' }).click();
+  await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'VERIFIED');
+  await identityFact.getByRole('button', { name: 'Approve' }).click();
+  await expect(identityFact).toHaveAttribute('data-founder-fact-status', 'APPROVED');
+  await expect(dashboard).toContainText('1/22');
+
+  const planDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download UK Business Plan' }).click();
+  const planDownload = await planDownloadPromise;
+  expect(planDownload.suggestedFilename()).toContain('AIGAMERIA_UK_Business_Plan');
+  const planPath = await planDownload.path();
+  const planHtml = await readFile(planPath as string, 'utf8');
+  expect(planHtml).toContain('Section 23');
+  expect(planHtml).toContain('Universal Game Translator');
+  expect(planHtml).toContain('Missing evidence');
+
+  await page.getByLabel('Assumption Consumer Pro ARPU').fill('15');
+  await page.getByLabel('Financial scenario').selectOption('worst');
+  const modelDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download Financial Model' }).click();
+  const modelDownload = await modelDownloadPromise;
+  expect(modelDownload.suggestedFilename()).toContain('AIGAMERIA_UK_Financial_Model_2027_2029_worst');
+  const modelPath = await modelDownload.path();
+  const modelHtml = await readFile(modelPath as string, 'utf8');
+  expect(modelHtml).toContain('GBP 250,000');
+  expect(modelHtml).toContain('FORECAST');
+  expect(modelHtml).toContain('not secured');
+
+  await expect(dashboard).toContainText('Highest weighted score');
+  const envestorsPackPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download Envestors Limited pack' }).click();
+  const envestorsPack = await envestorsPackPromise;
+  expect(envestorsPack.suggestedFilename()).toContain('envestors_Application_Pack_DRAFT');
+  const packPath = await envestorsPack.path();
+  const packHtml = await readFile(packPath as string, 'utf8');
+  expect(packHtml).toContain('DRAFT — NOT SUBMITTED');
+  expect(packHtml).toContain('envestors-16');
+
+  await expect(dashboard).toContainText('Provider status: BLOCKED');
+  await expect(dashboard).toContainText('0 sent · 0 replies');
+  await expect(dashboard).toContainText('POST /api/uk-email/send');
+
+  await page.getByRole('button', { name: 'Initialize execution workflow' }).click();
+  await expect(page.locator('[data-uk-workflow-status]')).toHaveAttribute('data-uk-workflow-status', 'FACT_COLLECTION');
+  await expect(page.locator('[data-uk-workflow-status]')).toContainText('Founder facts and evidence collection required');
+  await expect(page.locator('[data-uk-workflow-status]')).toContainText('Outstanding requirements');
+  await page.getByRole('button', { name: 'Advance workflow' }).click();
+  await expect(page.locator('.uk-execution-dashboard .os-error')).toContainText('Cannot advance');
+  await expect(page.locator('[data-uk-workflow-status]')).toHaveAttribute('data-uk-workflow-status', 'FACT_COLLECTION');
+  await expectNoHorizontalOverflow(page);
+});
+
 test('submission dossier renders 22 chapters, sourced visa profiles, interactive finance and valid PDFs', async ({
   page,
 }) => {

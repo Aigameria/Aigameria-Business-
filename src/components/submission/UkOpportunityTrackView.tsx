@@ -25,6 +25,7 @@ import {
   validateUkApplicationRecord,
   type UkApplicationRecord,
 } from '../../services/ukApplicationPreparation';
+import { UkFounderExecutionDashboard } from './UkFounderExecutionDashboard';
 
 interface UkOpportunityTrackViewProps {
   onBack: () => void;
@@ -148,6 +149,7 @@ const OpportunityDetail: React.FC<{ opportunity: UkOpportunity; onCopyEmail: (dr
               </button>
             </div>
             <p className="fine-print"><strong>Channel:</strong> {draft.channel} · <strong>Status:</strong> {draft.status} · <strong>Sent:</strong> No (requires founder approval and connected email provider)</p>
+            <p className="fine-print"><strong>Recipient verified:</strong> {draft.recipientVerified ? 'Yes — official source' : 'No — verify via official contact form'} · <strong>Attachments referenced:</strong> {draft.attachments.length} · <strong>Follow-up:</strong> {draft.followUpSchedule}</p>
             <p><strong>Subject:</strong> {draft.subject}</p>
             <pre className="uk-email-body">{draft.body}</pre>
             <p className="fine-print">{draft.safetyNote}</p>
@@ -334,6 +336,8 @@ export const UkOpportunityTrackView: React.FC<UkOpportunityTrackViewProps> = ({
 
       {error ? <p className="os-error" role="alert">{error}</p> : null}
       {message ? <p className="os-status" role="status">{message}</p> : null}
+
+      <UkFounderExecutionDashboard />
 
       <section className="glass-panel uk-summary-panel" aria-labelledby="uk-summary-heading">
         <div className="section-heading-row">
